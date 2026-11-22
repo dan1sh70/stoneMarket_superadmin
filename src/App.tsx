@@ -19,6 +19,7 @@ import { NotificationsAndAnnouncementsPage } from './pages/NotificationsAndAnnou
 import { AdminAndStaffPage } from './pages/AdminAndStaffPage';
 import { VisionOcrLabPage } from './pages/VisionOcrLabPage';
 import { CustomPagesPage } from './pages/CustomPagesPage';
+import { GalleryColorsPage } from './pages/GalleryColorsPage';
 import { ActivitiesBlogPage } from './pages/ActivitiesBlogPage';
 import { PublicCustomPageView } from './pages/PublicCustomPageView';
 import { DeleteMyAccountPage } from './pages/DeleteMyAccountPage';
@@ -94,6 +95,15 @@ export const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <CatalogueManagementPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/gallery-colors"
+            element={
+              <ProtectedRoute>
+                <GalleryColorsPage />
               </ProtectedRoute>
             }
           />

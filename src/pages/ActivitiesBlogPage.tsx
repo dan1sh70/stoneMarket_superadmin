@@ -771,3 +771,4 @@ export const ActivitiesBlogPage: React.FC = () => {
     </div>
   );
 };
+

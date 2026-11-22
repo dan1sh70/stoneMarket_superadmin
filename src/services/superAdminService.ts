@@ -361,5 +361,107 @@ export const superAdminService = {
   deleteActivity: async (id: string) => {
     const res = await apiClient.delete(`/admin/super/activities/${id}`);
     return res.data?.data || res.data;
+  },
+
+  // 20. Stone Gallery Colors Management
+  getGalleryColors: async (params?: { search?: string; status?: string }) => {
+    const res = await apiClient.get('/admin/super/gallery-colors', { params })
+      .catch(() => apiClient.get('/granite-colors', { params }))
+      .catch(() => apiClient.get('/v1/granite-colors', { params }));
+    return res.data?.data || res.data;
+  },
+
+  createGalleryColor: async (payload: {
+    name: string;
+    image: string;
+    color_group?: string;
+    origin?: string;
+    description?: string;
+    status?: string;
+    sort_order?: number;
+  }) => {
+    const res = await apiClient.post('/admin/super/gallery-colors', payload);
+    return res.data?.data || res.data;
+  },
+
+  updateGalleryColor: async (id: string, payload: {
+    name?: string;
+    image?: string;
+    color_group?: string;
+    origin?: string;
+    description?: string;
+    status?: string;
+    sort_order?: number;
+  }) => {
+    const res = await apiClient.put(`/admin/super/gallery-colors/${id}`, payload);
+    return res.data?.data || res.data;
+  },
+
+  toggleGalleryColorStatus: async (id: string, status: string) => {
+    const res = await apiClient.patch(`/admin/super/gallery-colors/${id}/status`, { status });
+    return res.data?.data || res.data;
+  },
+
+  deleteGalleryColor: async (id: string) => {
+    const res = await apiClient.delete(`/admin/super/gallery-colors/${id}`);
+    return res.data?.data || res.data;
+  },
+
+  // 21. Home Page Ads & Promotional Banners Management
+  getHomeBanners: async (params?: { status?: string; search?: string }) => {
+    const res = await apiClient.get('/admin/super/home-banners', { params })
+      .catch(() => apiClient.get('/home/banners', { params }))
+      .catch(() => apiClient.get('/v1/home/banners', { params }));
+    return res.data?.data || res.data;
+  },
+
+  createHomeBanner: async (payload: {
+    title: string;
+    subtitle?: string;
+    description?: string;
+    image: string;
+    mobile_image?: string;
+    button_text?: string;
+    button_url?: string;
+    target_type?: string;
+    target_id?: string;
+    sort_order?: number;
+    status?: string;
+    start_date?: string;
+    end_date?: string;
+    priority?: number;
+  }) => {
+    const res = await apiClient.post('/admin/super/home-banners', payload);
+    return res.data?.data || res.data;
+  },
+
+  updateHomeBanner: async (id: string, payload: {
+    title?: string;
+    subtitle?: string;
+    description?: string;
+    image?: string;
+    mobile_image?: string;
+    button_text?: string;
+    button_url?: string;
+    target_type?: string;
+    target_id?: string;
+    sort_order?: number;
+    status?: string;
+    start_date?: string;
+    end_date?: string;
+    priority?: number;
+  }) => {
+    const res = await apiClient.put(`/admin/super/home-banners/${id}`, payload);
+    return res.data?.data || res.data;
+  },
+
+  toggleHomeBannerStatus: async (id: string, status: string) => {
+    const res = await apiClient.patch(`/admin/super/home-banners/${id}/status`, { status });
+    return res.data?.data || res.data;
+  },
+
+  deleteHomeBanner: async (id: string) => {
+    const res = await apiClient.delete(`/admin/super/home-banners/${id}`);
+    return res.data?.data || res.data;
   }
 };

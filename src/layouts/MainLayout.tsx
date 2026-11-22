@@ -25,7 +25,8 @@ import {
   Search,
   CheckCircle2,
   Sparkles,
-  Newspaper
+  Newspaper,
+  Palette
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { superAdminService } from '../services/superAdminService';
@@ -44,6 +45,7 @@ const navigationConfig: SidebarItem[] = [
   { name: 'User Management', path: '/users', icon: Users },
   { name: 'Business Management', path: '/businesses', icon: Building2 },
   { name: 'Catalogue & Listings', path: '/catalogue', icon: Package },
+  { name: 'Stone Gallery Colors', path: '/gallery-colors', icon: Palette, badgeStatic: 'Gallery', badgeColor: 'bg-indigo-600 text-white' },
   { name: 'Verification Center', path: '/verifications', icon: ShieldCheck, badgeKey: 'pendingVerifications', badgeColor: 'bg-amber-500' },
   { name: 'Categories & Business Types', path: '/categories', icon: Grid },
   { name: 'Location Management', path: '/locations', icon: MapPin },
