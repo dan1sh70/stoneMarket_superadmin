@@ -463,5 +463,54 @@ export const superAdminService = {
   deleteHomeBanner: async (id: string) => {
     const res = await apiClient.delete(`/admin/super/home-banners/${id}`);
     return res.data?.data || res.data;
+  },
+
+  // 22. Feed Ads & Promotional Campaigns Oversight & Analytics
+  getPromotionStatistics: async () => {
+    const res = await apiClient.get('/admin/promotions/statistics')
+      .catch(() => apiClient.get('/v1/admin/promotions/statistics'));
+    return res.data?.data || res.data;
+  },
+
+  getVendorCampaigns: async (params?: {
+    type?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) => {
+    const res = await apiClient.get('/admin/promotions/campaigns', { params })
+      .catch(() => apiClient.get('/v1/admin/promotions/campaigns', { params }));
+    return res.data?.data || res.data;
+  },
+
+  pauseVendorCampaign: async (id: string, reason?: string) => {
+    const res = await apiClient.post(`/admin/promotions/campaigns/${id}/pause`, { reason })
+      .catch(() => apiClient.post(`/v1/admin/promotions/campaigns/${id}/pause`, { reason }));
+    return res.data?.data || res.data;
+  },
+
+  resumeVendorCampaign: async (id: string, reason?: string) => {
+    const res = await apiClient.post(`/admin/promotions/campaigns/${id}/resume`, { reason })
+      .catch(() => apiClient.post(`/v1/admin/promotions/campaigns/${id}/resume`, { reason }));
+    return res.data?.data || res.data;
+  },
+
+  endVendorCampaign: async (id: string, reason?: string) => {
+    const res = await apiClient.post(`/admin/promotions/campaigns/${id}/end`, { reason })
+      .catch(() => apiClient.post(`/v1/admin/promotions/campaigns/${id}/end`, { reason }));
+    return res.data?.data || res.data;
+  },
+
+  getPromotionPackages: async (params?: { type?: string; status?: string }) => {
+    const res = await apiClient.get('/admin/promotions/packages', { params })
+      .catch(() => apiClient.get('/v1/admin/promotions/packages', { params }));
+    return res.data?.data || res.data;
+  },
+
+  getPromotionOrders: async (params?: { status?: string; page?: number; limit?: number }) => {
+    const res = await apiClient.get('/admin/promotions/orders', { params })
+      .catch(() => apiClient.get('/v1/admin/promotions/orders', { params }));
+    return res.data?.data || res.data;
   }
 };
