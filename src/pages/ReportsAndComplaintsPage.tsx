@@ -10,12 +10,17 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const ReportsAndComplaintsPage: React.FC = () => {
   const [reports, setReports] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const loadReports = async () => {
     setIsLoading(true);
@@ -82,7 +87,9 @@ export const ReportsAndComplaintsPage: React.FC = () => {
             No unresolved complaints or dispute reports found.
           </div>
         ) : (
-          reports.map((t) => (
+          reports
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((t) => (
             <div
               key={t._id}
               className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-4"
@@ -138,6 +145,20 @@ export const ReportsAndComplaintsPage: React.FC = () => {
           ))
         )}
       </div>
+
+      {reports.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={reports.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 12, 24]}
+            itemLabel="tickets & reports"
+          />
+        </div>
+      )}
     </div>
   );
 };

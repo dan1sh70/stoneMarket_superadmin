@@ -11,12 +11,17 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const LocationManagementPage: React.FC = () => {
   const [locations, setLocations] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [expandedState, setExpandedState] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
   // Modals state
   const [showStateModal, setShowStateModal] = useState(false);
@@ -146,7 +151,10 @@ export const LocationManagementPage: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search state, district, or industrial cluster..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-surface-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
           />
@@ -164,7 +172,9 @@ export const LocationManagementPage: React.FC = () => {
             No geographic locations found in database.
           </div>
         ) : (
-          filteredLocations.map((st) => {
+          filteredLocations
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((st) => {
             const isExpanded = expandedState === st._id;
             const districtCount = st.districts?.length || 0;
 
@@ -265,6 +275,20 @@ export const LocationManagementPage: React.FC = () => {
           })
         )}
       </div>
+
+      {filteredLocations.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredLocations.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[5, 10, 20]}
+            itemLabel="states"
+          />
+        </div>
+      )}
 
       {/* Add State Modal */}
       {showStateModal && (

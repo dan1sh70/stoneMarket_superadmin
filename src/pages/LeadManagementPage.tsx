@@ -12,6 +12,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const LeadManagementPage: React.FC = () => {
   const [leads, setLeads] = useState<any[]>([]);
@@ -20,6 +21,10 @@ export const LeadManagementPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadLeads = async () => {
     setIsLoading(true);
@@ -92,7 +97,10 @@ export const LeadManagementPage: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search lead number, buyer, vendor..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-surface-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
           />
@@ -153,7 +161,9 @@ export const LeadManagementPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map((item) => (
+                filtered
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((item) => (
                   <tr key={item._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-primary">
                       {item.lead_number}
@@ -202,6 +212,18 @@ export const LeadManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filtered.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[10, 20, 50]}
+            itemLabel="leads"
+          />
+        )}
       </div>
     </div>
   );

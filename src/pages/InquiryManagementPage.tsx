@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, RefreshCw, Clock, ArrowRight } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const InquiryManagementPage: React.FC = () => {
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadInquiries = async () => {
     setIsLoading(true);
@@ -67,7 +72,9 @@ export const InquiryManagementPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                inquiries.map((inq) => (
+                inquiries
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((inq) => (
                   <tr key={inq._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-primary">
                       {inq.reference_number || inq._id.slice(-6).toUpperCase()}
@@ -93,6 +100,18 @@ export const InquiryManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {inquiries.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={inquiries.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[10, 20, 50]}
+            itemLabel="inquiries"
+          />
+        )}
       </div>
     </div>
   );

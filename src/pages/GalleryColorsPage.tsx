@@ -18,6 +18,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 interface GalleryColorItem {
   _id: string;
@@ -36,6 +37,10 @@ export const GalleryColorsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -279,8 +284,11 @@ export const GalleryColorsPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {colors.map((c) => (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {colors
+              .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+              .map((c) => (
             <div
               key={c._id}
               className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow group"
@@ -373,7 +381,20 @@ export const GalleryColorsPage: React.FC = () => {
             </div>
           ))}
         </div>
-      )}
+
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={colors.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[8, 12, 24, 48]}
+            itemLabel="stone colors"
+          />
+        </div>
+      </>
+    )}
 
       {/* Upload / Edit Modal */}
       {isModalOpen && (

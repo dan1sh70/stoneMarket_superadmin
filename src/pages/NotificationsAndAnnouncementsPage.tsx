@@ -10,6 +10,7 @@ import {
   Plus
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const NotificationsAndAnnouncementsPage: React.FC = () => {
   const [newsList, setNewsList] = useState<any[]>([]);
@@ -20,6 +21,10 @@ export const NotificationsAndAnnouncementsPage: React.FC = () => {
   const [type, setType] = useState('industry_news');
   const [targetAudience, setTargetAudience] = useState('all');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const loadAnnouncements = async () => {
     setIsLoading(true);
@@ -113,7 +118,9 @@ export const NotificationsAndAnnouncementsPage: React.FC = () => {
             No broadcast bulletins active.
           </div>
         ) : (
-          newsList.map((item) => (
+          newsList
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((item) => (
             <div
               key={item._id}
               className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-4"
@@ -145,6 +152,20 @@ export const NotificationsAndAnnouncementsPage: React.FC = () => {
           ))
         )}
       </div>
+
+      {newsList.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={newsList.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 12, 24]}
+            itemLabel="announcements"
+          />
+        </div>
+      )}
 
       {/* Modal Dialog */}
       {showModal && (

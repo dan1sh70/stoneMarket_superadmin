@@ -1,10 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, ShieldAlert, RefreshCw } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const AuditLogsPage: React.FC = () => {
   const [logs, setLogs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadLogs = async () => {
     setIsLoading(true);
@@ -66,7 +71,9 @@ export const AuditLogsPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                logs.map((log) => (
+                logs
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((log) => (
                   <tr key={log._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-navy-900">{log.action}</td>
                     <td className="py-3 px-4 font-medium text-slate-700">
@@ -85,6 +92,18 @@ export const AuditLogsPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {logs.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={logs.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[10, 20, 50, 100]}
+            itemLabel="audit logs"
+          />
+        )}
       </div>
     </div>
   );

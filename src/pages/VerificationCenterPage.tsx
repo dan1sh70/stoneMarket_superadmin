@@ -11,11 +11,16 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const VerificationCenterPage: React.FC = () => {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const loadPending = async () => {
     setIsLoading(true);
@@ -104,7 +109,9 @@ export const VerificationCenterPage: React.FC = () => {
             No enterprises requiring verification review.
           </div>
         ) : (
-          businesses.slice(0, 9).map((b) => {
+          businesses
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((b) => {
             const name = b.company_name || b.businessName || 'Industrial Vendor';
             const gst = b.gst_number || b.gstNumber || 'Not Uploaded';
             const verified = b.is_verified || b.badges?.verified;
@@ -163,6 +170,20 @@ export const VerificationCenterPage: React.FC = () => {
           })
         )}
       </div>
+
+      {businesses.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={businesses.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 9, 15, 30]}
+            itemLabel="enterprises"
+          />
+        </div>
+      )}
     </div>
   );
 };

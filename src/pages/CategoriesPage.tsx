@@ -12,6 +12,7 @@ import {
   Search
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const CategoriesPage: React.FC = () => {
   const [data, setData] = useState<{ serviceCategories: any[]; mainCategories: any[] }>({
@@ -26,6 +27,10 @@ export const CategoriesPage: React.FC = () => {
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
 
   const loadCategories = async () => {
     setIsLoading(true);
@@ -123,7 +128,10 @@ export const CategoriesPage: React.FC = () => {
       <div className="bg-white p-4 rounded-xl border border-surface-border shadow-card flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center space-x-2">
           <button
-            onClick={() => setActiveTab('service')}
+            onClick={() => {
+              setActiveTab('service');
+              setCurrentPage(1);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'service'
                 ? 'bg-navy-900 text-white shadow-sm'
@@ -133,7 +141,10 @@ export const CategoriesPage: React.FC = () => {
             Service Categories ({data.serviceCategories.length})
           </button>
           <button
-            onClick={() => setActiveTab('main')}
+            onClick={() => {
+              setActiveTab('main');
+              setCurrentPage(1);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'main'
                 ? 'bg-navy-900 text-white shadow-sm'
@@ -149,7 +160,10 @@ export const CategoriesPage: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search category name, slug..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-surface-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
           />
@@ -167,7 +181,9 @@ export const CategoriesPage: React.FC = () => {
             No matching categories found in database.
           </div>
         ) : (
-          filteredList.map((cat) => (
+          filteredList
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((cat) => (
             <div
               key={cat._id || cat.id || cat.slug}
               className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-3 hover:shadow-md transition-shadow"
@@ -203,6 +219,20 @@ export const CategoriesPage: React.FC = () => {
           ))
         )}
       </div>
+
+      {filteredList.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredList.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[8, 12, 24, 48]}
+            itemLabel="categories"
+          />
+        </div>
+      )}
 
       {/* Add Category Modal */}
       {showModal && (

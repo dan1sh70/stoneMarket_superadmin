@@ -10,6 +10,7 @@ import {
   Phone
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const AdminAndStaffPage: React.FC = () => {
   const [staff, setStaff] = useState<any[]>([]);
@@ -20,6 +21,10 @@ export const AdminAndStaffPage: React.FC = () => {
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const loadStaff = async () => {
     setIsLoading(true);
@@ -103,7 +108,9 @@ export const AdminAndStaffPage: React.FC = () => {
             No administrative staff records.
           </div>
         ) : (
-          staff.map((member) => (
+          staff
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((member) => (
             <div
               key={member._id}
               className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-4"
@@ -136,6 +143,20 @@ export const AdminAndStaffPage: React.FC = () => {
           ))
         )}
       </div>
+
+      {staff.length > 0 && (
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={staff.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 12, 24]}
+            itemLabel="staff members"
+          />
+        </div>
+      )}
 
       {/* Add Staff Modal */}
       {showModal && (

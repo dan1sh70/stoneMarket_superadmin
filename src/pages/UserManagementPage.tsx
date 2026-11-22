@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 import { User } from '../types';
+import { Pagination } from '../components/Pagination';
 
 export const UserManagementPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -22,6 +23,10 @@ export const UserManagementPage: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadUsers = async () => {
     setIsLoading(true);
@@ -65,6 +70,11 @@ export const UserManagementPage: React.FC = () => {
       u.role?.toLowerCase().includes(term)
     );
   });
+
+  const paginatedUsers = filteredUsers.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   return (
     <div className="space-y-6">
@@ -168,7 +178,7 @@ export const UserManagementPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((u) => (
+                paginatedUsers.map((u) => (
                   <tr key={u._id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3 px-4 font-semibold text-text-primary">
                       <div className="flex items-center space-x-2.5">
@@ -226,6 +236,17 @@ export const UserManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filteredUsers.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredUsers.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="users"
+          />
+        )}
       </div>
     </div>
   );

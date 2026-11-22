@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 import { ProductListing } from '../types';
+import { Pagination } from '../components/Pagination';
 
 export const CatalogueManagementPage: React.FC = () => {
   const [listings, setListings] = useState<ProductListing[]>([]);
@@ -19,6 +20,10 @@ export const CatalogueManagementPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadListings = async () => {
     setIsLoading(true);
@@ -74,6 +79,11 @@ export const CatalogueManagementPage: React.FC = () => {
     );
   });
 
+  const paginatedListings = filtered.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -106,7 +116,10 @@ export const CatalogueManagementPage: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search by product name, SKU, category..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-surface-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
           />
@@ -153,7 +166,7 @@ export const CatalogueManagementPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map((item) => {
+                paginatedListings.map((item) => {
                   const price = item.selling_price || item.price || 0;
                   return (
                     <tr key={item._id} className="hover:bg-slate-50/70 transition-colors">
@@ -208,6 +221,17 @@ export const CatalogueManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filtered.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="listings"
+          />
+        )}
       </div>
     </div>
   );

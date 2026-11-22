@@ -23,6 +23,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 interface ActivityItem {
   _id: string;
@@ -49,6 +50,10 @@ export const ActivitiesBlogPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -308,8 +313,11 @@ export const ActivitiesBlogPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {activities.map((item) => (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {activities
+              .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+              .map((item) => (
             <div
               key={item._id}
               className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow"
@@ -449,7 +457,20 @@ export const ActivitiesBlogPage: React.FC = () => {
             </div>
           ))}
         </div>
-      )}
+
+        <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+          <Pagination
+            currentPage={currentPage}
+            totalItems={activities.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[6, 9, 15, 30]}
+            itemLabel="activities & blogs"
+          />
+        </div>
+      </>
+    )}
 
       {/* Create / Edit Modal */}
       {isModalOpen && (

@@ -12,6 +12,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 export const BusinessManagementPage: React.FC = () => {
   const [businesses, setBusinesses] = useState<any[]>([]);
@@ -20,6 +21,10 @@ export const BusinessManagementPage: React.FC = () => {
   const [bTypeFilter, setBTypeFilter] = useState('');
   const [verifiedFilter, setVerifiedFilter] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadBusinesses = async () => {
     setIsLoading(true);
@@ -62,6 +67,11 @@ export const BusinessManagementPage: React.FC = () => {
     return name.toLowerCase().includes(term) || phone.includes(term);
   });
 
+  const paginatedBusinesses = filtered.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -95,7 +105,10 @@ export const BusinessManagementPage: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search business name, phone, GST..."
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-surface-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
           />
@@ -104,7 +117,10 @@ export const BusinessManagementPage: React.FC = () => {
         <div className="flex items-center space-x-3 w-full sm:w-auto">
           <select
             value={bTypeFilter}
-            onChange={(e) => setBTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setBTypeFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             className="text-xs bg-slate-50 border border-surface-border rounded-lg px-3 py-1.5 text-slate-700"
           >
             <option value="">All Business Types</option>
@@ -128,7 +144,10 @@ export const BusinessManagementPage: React.FC = () => {
 
           <select
             value={verifiedFilter}
-            onChange={(e) => setVerifiedFilter(e.target.value)}
+            onChange={(e) => {
+              setVerifiedFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             className="text-xs bg-slate-50 border border-surface-border rounded-lg px-3 py-1.5 text-slate-700"
           >
             <option value="">All Verification</option>
@@ -166,7 +185,7 @@ export const BusinessManagementPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map((b) => {
+                paginatedBusinesses.map((b) => {
                   const name = b.company_name || b.businessName || 'Unnamed Enterprise';
                   const bType = b.business_type || b.businessType || 'General Business';
                   const isVerified = b.is_verified || b.badges?.verified;
@@ -233,6 +252,17 @@ export const BusinessManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filtered.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filtered.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="businesses"
+          />
+        )}
       </div>
     </div>
   );

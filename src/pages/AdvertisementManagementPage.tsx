@@ -31,6 +31,7 @@ import {
   Tag
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 interface HomeBannerItem {
   _id: string;
@@ -131,6 +132,10 @@ export const AdvertisementManagementPage: React.FC = () => {
   const [bannerSearch, setBannerSearch] = useState('');
   const [bannerStatusFilter, setBannerStatusFilter] = useState('all');
 
+  // Pagination for Home Banners
+  const [bannerCurrentPage, setBannerCurrentPage] = useState(1);
+  const [bannerPageSize, setBannerPageSize] = useState(6);
+
   // Modal State for Home Banner
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<HomeBannerItem | null>(null);
@@ -164,6 +169,10 @@ export const AdvertisementManagementPage: React.FC = () => {
   const [campaignSearch, setCampaignSearch] = useState('');
   const [campaignTypeFilter, setCampaignTypeFilter] = useState<'all' | 'feed' | 'listing'>('feed');
   const [campaignStatusFilter, setCampaignStatusFilter] = useState('all');
+
+  // Pagination for Vendor Campaigns
+  const [campaignCurrentPage, setCampaignCurrentPage] = useState(1);
+  const [campaignPageSize, setCampaignPageSize] = useState(10);
 
   const [stats, setStats] = useState<PromoStats | null>(null);
   const [isStatsLoading, setIsStatsLoading] = useState(false);
@@ -595,8 +604,11 @@ export const AdvertisementManagementPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {banners.map((item) => {
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {banners
+                .slice((bannerCurrentPage - 1) * bannerPageSize, bannerCurrentPage * bannerPageSize)
+                .map((item) => {
                 const durationState = getDurationStatus(item);
                 const isAdActive = item.status === 'active';
 
@@ -713,9 +725,24 @@ export const AdvertisementManagementPage: React.FC = () => {
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+
+            {banners.length > 0 && (
+              <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+                <Pagination
+                  currentPage={bannerCurrentPage}
+                  totalItems={banners.length}
+                  pageSize={bannerPageSize}
+                  onPageChange={setBannerCurrentPage}
+                  onPageSizeChange={setBannerPageSize}
+                  pageSizeOptions={[6, 9, 15, 30]}
+                  itemLabel="home banners"
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    )}
 
       {/* ============================================================== */}
       {/* TAB 2: VENDOR FEED & LISTING ADS MANAGEMENT */}
@@ -785,8 +812,11 @@ export const AdvertisementManagementPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {campaigns.map((camp) => {
+            <>
+              <div className="space-y-4">
+                {campaigns
+                  .slice((campaignCurrentPage - 1) * campaignPageSize, campaignCurrentPage * campaignPageSize)
+                  .map((camp) => {
                 const isActive = camp.campaign_status === 'active';
                 const isPaused = camp.campaign_status === 'paused';
                 const isCompleted = camp.campaign_status === 'completed';
@@ -936,9 +966,24 @@ export const AdvertisementManagementPage: React.FC = () => {
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+
+            {campaigns.length > 0 && (
+              <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
+                <Pagination
+                  currentPage={campaignCurrentPage}
+                  totalItems={campaigns.length}
+                  pageSize={campaignPageSize}
+                  onPageChange={setCampaignCurrentPage}
+                  onPageSizeChange={setCampaignPageSize}
+                  pageSizeOptions={[5, 10, 20, 50]}
+                  itemLabel="vendor campaigns"
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    )}
 
       {/* ============================================================== */}
       {/* TAB 3: PROMOTION & FEED ADS ANALYTICS */}

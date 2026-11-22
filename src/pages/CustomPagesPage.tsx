@@ -21,6 +21,7 @@ import {
   Check
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
+import { Pagination } from '../components/Pagination';
 
 interface CustomPageItem {
   _id: string;
@@ -48,6 +49,10 @@ export const CustomPagesPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Modal State for Create / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -341,7 +346,9 @@ export const CustomPagesPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                pages.map((p) => (
+                pages
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((p) => (
                   <tr key={p._id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Title & Slug */}
                     <td className="py-3 px-4">
@@ -452,6 +459,18 @@ export const CustomPagesPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {pages.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalItems={pages.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[10, 20, 50]}
+            itemLabel="custom pages"
+          />
+        )}
       </div>
 
       {/* CREATE / EDIT MODAL */}
