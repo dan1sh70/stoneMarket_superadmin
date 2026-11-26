@@ -20,6 +20,13 @@ import {
 import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
 
+interface AssignedVendorItem {
+  vendor_id: any;
+  regions: string[];
+  priority: number;
+  is_active: boolean;
+}
+
 interface GalleryColorItem {
   _id: string;
   name: string;
@@ -29,6 +36,7 @@ interface GalleryColorItem {
   description?: string;
   status: 'active' | 'inactive';
   sort_order: number;
+  assigned_vendors?: AssignedVendorItem[];
   createdAt: string;
 }
 
@@ -57,20 +65,30 @@ export const GalleryColorsPage: React.FC = () => {
     description: '',
     image: '',
     sort_order: 0,
-    status: 'active'
+    status: 'active',
+    assigned_vendors: [] as AssignedVendorItem[]
   });
+
+  // Candidate Vendors & Regions for Targeted Inquiry Routing
+  const [vendorCandidates, setVendorCandidates] = useState<any[]>([]);
+  const [selectedCandidateVendorId, setSelectedCandidateVendorId] = useState('');
+  const [candidateRegionInput, setCandidateRegionInput] = useState('All India');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadColors = async () => {
     try {
       setLoading(true);
-      const res = await superAdminService.getGalleryColors({
-        search: search || undefined,
-        status: statusFilter !== 'all' ? statusFilter : undefined
-      });
+      const [res, candidatesRes] = await Promise.all([
+        superAdminService.getGalleryColors({
+          search: search || undefined,
+          status: statusFilter !== 'all' ? statusFilter : undefined
+        }),
+        superAdminService.getGalleryVendorCandidates().catch(() => [])
+      ]);
       const list = Array.isArray(res) ? res : res?.data || [];
       setColors(list);
+      setVendorCandidates(Array.isArray(candidatesRes) ? candidatesRes : candidatesRes?.data || []);
     } catch (err: any) {
       console.error('Failed to load gallery colors:', err);
     } finally {
@@ -96,10 +114,13 @@ export const GalleryColorsPage: React.FC = () => {
       description: '',
       image: '',
       sort_order: colors.length + 1,
-      status: 'active'
+      status: 'active',
+      assigned_vendors: []
     });
     setPreviewImage(null);
     setFeedback(null);
+    setSelectedCandidateVendorId('');
+    setCandidateRegionInput('All India');
     setIsModalOpen(true);
   };
 
@@ -112,11 +133,59 @@ export const GalleryColorsPage: React.FC = () => {
       description: item.description || '',
       image: item.image,
       sort_order: item.sort_order || 0,
-      status: item.status || 'active'
+      status: item.status || 'active',
+      assigned_vendors: Array.isArray(item.assigned_vendors) ? item.assigned_vendors : []
     });
     setPreviewImage(item.image);
     setFeedback(null);
+    setSelectedCandidateVendorId('');
+    setCandidateRegionInput('All India');
     setIsModalOpen(true);
+  };
+
+  const handleAddVendorToColor = () => {
+    if (!selectedCandidateVendorId) return;
+    const vendorObj = vendorCandidates.find((v) => v._id === selectedCandidateVendorId);
+    if (!vendorObj) return;
+
+    if (formData.assigned_vendors.some((a) => (a.vendor_id?._id || a.vendor_id) === selectedCandidateVendorId)) {
+      alert('This vendor is already assigned to this stone variety.');
+      return;
+    }
+
+    const regionsList = candidateRegionInput
+      .split(',')
+      .map((r) => r.trim())
+      .filter(Boolean);
+
+    const newAssignment: AssignedVendorItem = {
+      vendor_id: vendorObj,
+      regions: regionsList.length > 0 ? regionsList : ['All India'],
+      priority: formData.assigned_vendors.length + 1,
+      is_active: true
+    };
+
+    setFormData((prev) => ({
+      ...prev,
+      assigned_vendors: [...prev.assigned_vendors, newAssignment]
+    }));
+    setSelectedCandidateVendorId('');
+    setCandidateRegionInput('All India');
+  };
+
+  const handleRemoveAssignedVendor = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      assigned_vendors: prev.assigned_vendors.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleToggleVendorActive = (index: number) => {
+    setFormData((prev) => {
+      const updated = [...prev.assigned_vendors];
+      updated[index] = { ...updated[index], is_active: !updated[index].is_active };
+      return { ...prev, assigned_vendors: updated };
+    });
   };
 
   // Handle local image file selection and read as base64 data URL
@@ -337,6 +406,18 @@ export const GalleryColorsPage: React.FC = () => {
                       {c.description}
                     </p>
                   )}
+
+                  {/* Assigned Vendors Summary */}
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400 font-medium">Assigned Vendors:</span>
+                    <span className={`font-bold px-1.5 py-0.5 rounded ${
+                      c.assigned_vendors && c.assigned_vendors.length > 0
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {c.assigned_vendors?.length || 0} Vendors
+                    </span>
+                  </div>
                 </div>
 
                 {/* Actions Footer */}
@@ -545,6 +626,127 @@ export const GalleryColorsPage: React.FC = () => {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
                 />
+              </div>
+
+              {/* Targeted Vendor Routing (Client Specific Requirement) */}
+              <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-primary" />
+                      <span>Pre-Selected Vendors for Targeted Inquiries</span>
+                    </label>
+                    <span className="text-[10px] font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                      {formData.assigned_vendors.length} Assigned
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    When buyers submit inquiries for this stone from the app/gallery, leads will be routed exclusively to these pre-selected vendors based on regional filters. No vendor picker will be shown to the buyer.
+                  </p>
+                </div>
+
+                {/* Add Vendor Bar */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-2 pt-1">
+                  <div className="md:col-span-6">
+                    <select
+                      value={selectedCandidateVendorId}
+                      onChange={(e) => setSelectedCandidateVendorId(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-primary"
+                    >
+                      <option value="">-- Choose Vendor to Assign --</option>
+                      {vendorCandidates.map((v) => (
+                        <option key={v._id} value={v._id}>
+                          {v.business_name} ({v.business_type || v.category || 'Vendor'}) - {v.address?.state || 'India'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <input
+                      type="text"
+                      placeholder="Regions (e.g. Rajasthan, Gujarat, All India)"
+                      value={candidateRegionInput}
+                      onChange={(e) => setCandidateRegionInput(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <button
+                      type="button"
+                      onClick={handleAddVendorToColor}
+                      disabled={!selectedCandidateVendorId}
+                      className="w-full py-1.5 px-3 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-xl disabled:opacity-40 transition-all flex items-center justify-center space-x-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Assign</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* List of currently assigned vendors */}
+                {formData.assigned_vendors.length > 0 ? (
+                  <div className="space-y-1.5 pt-2 max-h-48 overflow-y-auto pr-1">
+                    {formData.assigned_vendors.map((item, idx) => {
+                      const vendorName = item.vendor_id?.business_name || 'Selected Vendor';
+                      const vendorType = item.vendor_id?.business_type || item.vendor_id?.category || 'Vendor';
+                      const state = item.vendor_id?.address?.state || '';
+
+                      return (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between p-2.5 bg-white border border-slate-200/80 rounded-xl text-xs shadow-2xs hover:border-slate-300"
+                        >
+                          <div className="flex-1 min-w-0 pr-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-900 truncate">{vendorName}</span>
+                              <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                                {vendorType}
+                              </span>
+                              {state && <span className="text-[10px] text-slate-400">({state})</span>}
+                            </div>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              <span className="text-[10px] text-slate-400 font-medium">Routes to:</span>
+                              {item.regions.map((reg, rIdx) => (
+                                <span
+                                  key={rIdx}
+                                  className="text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-100 px-1.5 py-0.2 rounded"
+                                >
+                                  {reg}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center space-x-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleVendorActive(idx)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                item.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'
+                              }`}
+                            >
+                              {item.is_active ? 'Active' : 'Muted'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveAssignedVendor(idx)}
+                              className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50"
+                              title="Remove vendor"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-400 italic pt-1">
+                    No vendors assigned yet. When inquiries arrive, all verified manufacturers listing this stone will be auto-fallback routed.
+                  </p>
+                )}
               </div>
 
               {/* Status */}

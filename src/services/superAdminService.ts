@@ -371,6 +371,11 @@ export const superAdminService = {
     return res.data?.data || res.data;
   },
 
+  getGalleryVendorCandidates: async () => {
+    const res = await apiClient.get('/admin/super/gallery-colors/vendor-candidates');
+    return res.data?.data || res.data;
+  },
+
   createGalleryColor: async (payload: {
     name: string;
     image: string;
@@ -379,6 +384,7 @@ export const superAdminService = {
     description?: string;
     status?: string;
     sort_order?: number;
+    assigned_vendors?: any[];
   }) => {
     const res = await apiClient.post('/admin/super/gallery-colors', payload);
     return res.data?.data || res.data;
@@ -392,6 +398,7 @@ export const superAdminService = {
     description?: string;
     status?: string;
     sort_order?: number;
+    assigned_vendors?: any[];
   }) => {
     const res = await apiClient.put(`/admin/super/gallery-colors/${id}`, payload);
     return res.data?.data || res.data;
