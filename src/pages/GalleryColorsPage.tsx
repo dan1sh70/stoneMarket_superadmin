@@ -23,7 +23,6 @@ import { Pagination } from '../components/Pagination';
 interface AssignedVendorItem {
   vendor_id: any;
   regions: string[];
-  priority: number;
   is_active: boolean;
 }
 
@@ -161,7 +160,6 @@ export const GalleryColorsPage: React.FC = () => {
     const newAssignment: AssignedVendorItem = {
       vendor_id: vendorObj,
       regions: regionsList.length > 0 ? regionsList : ['All India'],
-      priority: formData.assigned_vendors.length + 1,
       is_active: true
     };
 

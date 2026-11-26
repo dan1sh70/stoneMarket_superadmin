@@ -23,7 +23,6 @@ import { Pagination } from '../components/Pagination';
 interface AssignedVendor {
   vendor_id: any;
   regions: string[];
-  priority: number;
   max_leads_per_day?: number;
   is_active: boolean;
 }
@@ -96,7 +95,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
   // Assign Vendor Subform State
   const [selectedVendorId, setSelectedVendorId] = useState('');
   const [vendorRegionsInput, setVendorRegionsInput] = useState('All India');
-  const [vendorPriority, setVendorPriority] = useState(1);
 
   const loadData = async () => {
     try {
@@ -146,7 +144,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
     });
     setSelectedVendorId('');
     setVendorRegionsInput('All India');
-    setVendorPriority(1);
     setFeedback(null);
     setIsModalOpen(true);
   };
@@ -170,7 +167,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
     });
     setSelectedVendorId('');
     setVendorRegionsInput('All India');
-    setVendorPriority((rule.assigned_vendors?.length || 0) + 1);
     setFeedback(null);
     setIsModalOpen(true);
   };
@@ -193,7 +189,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
     const newAssignment: AssignedVendor = {
       vendor_id: vendorObj,
       regions: regions.length > 0 ? regions : ['All India'],
-      priority: vendorPriority,
       is_active: true
     };
 
@@ -203,7 +198,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
     }));
     setSelectedVendorId('');
     setVendorRegionsInput('All India');
-    setVendorPriority(formData.assigned_vendors.length + 2);
   };
 
   const handleRemoveVendor = (index: number) => {
@@ -241,7 +235,6 @@ export const InquiryRoutingHubPage: React.FC = () => {
         assigned_vendors: formData.assigned_vendors.map((v) => ({
           vendor_id: v.vendor_id?._id || v.vendor_id,
           regions: v.regions,
-          priority: v.priority,
           is_active: v.is_active
         }))
       };
@@ -500,8 +493,8 @@ export const InquiryRoutingHubPage: React.FC = () => {
                                   </div>
                                 </div>
 
-                                <span className="text-[10px] font-mono text-slate-400 shrink-0">
-                                  Priority #{vendorItem.priority}
+                                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded shrink-0">
+                                  Pre-Selected
                                 </span>
                               </div>
                             );
