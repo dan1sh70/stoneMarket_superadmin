@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ToastProvider } from './components/Toast';
 import { MainLayout } from './layouts/MainLayout';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -12,8 +13,10 @@ import { CategoriesPage } from './pages/CategoriesPage';
 import { LocationManagementPage } from './pages/LocationManagementPage';
 import { InquiryManagementPage } from './pages/InquiryManagementPage';
 import { InquiryRoutingHubPage } from './pages/InquiryRoutingHubPage';
+import { InquiryRoutingRuleFormPage } from './pages/InquiryRoutingRuleFormPage';
 import { LeadManagementPage } from './pages/LeadManagementPage';
 import { AdvertisementManagementPage } from './pages/AdvertisementManagementPage';
+import { AdvertisementBannerFormPage } from './pages/AdvertisementBannerFormPage';
 import { ReportsAndComplaintsPage } from './pages/ReportsAndComplaintsPage';
 import { AnalyticsAndReportsPage } from './pages/AnalyticsAndReportsPage';
 import { NotificationsAndAnnouncementsPage } from './pages/NotificationsAndAnnouncementsPage';
@@ -21,6 +24,7 @@ import { AdminAndStaffPage } from './pages/AdminAndStaffPage';
 import { VisionOcrLabPage } from './pages/VisionOcrLabPage';
 import { CustomPagesPage } from './pages/CustomPagesPage';
 import { GalleryColorsPage } from './pages/GalleryColorsPage';
+import { GalleryColorFormPage } from './pages/GalleryColorFormPage';
 import { ActivitiesBlogPage } from './pages/ActivitiesBlogPage';
 import { PublicCustomPageView } from './pages/PublicCustomPageView';
 import { DeleteMyAccountPage } from './pages/DeleteMyAccountPage';
@@ -52,8 +56,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 export const App: React.FC = () => {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+      <ToastProvider>
+        <BrowserRouter>
+          <Routes>
           <Route path="/login" element={<LoginPage />} />
 
           {/* Public Custom Pages & Policies (NO LOGIN REQUIRED) */}
@@ -110,6 +115,24 @@ export const App: React.FC = () => {
           />
 
           <Route
+            path="/gallery-colors/new"
+            element={
+              <ProtectedRoute>
+                <GalleryColorFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/gallery-colors/:id/edit"
+            element={
+              <ProtectedRoute>
+                <GalleryColorFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/verifications"
             element={
               <ProtectedRoute>
@@ -155,6 +178,24 @@ export const App: React.FC = () => {
           />
 
           <Route
+            path="/inquiry-routing/new"
+            element={
+              <ProtectedRoute>
+                <InquiryRoutingRuleFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/inquiry-routing/:id/edit"
+            element={
+              <ProtectedRoute>
+                <InquiryRoutingRuleFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/leads"
             element={
               <ProtectedRoute>
@@ -168,6 +209,24 @@ export const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <AdvertisementManagementPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/advertisements/banners/new"
+            element={
+              <ProtectedRoute>
+                <AdvertisementBannerFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/advertisements/banners/:id/edit"
+            element={
+              <ProtectedRoute>
+                <AdvertisementBannerFormPage />
               </ProtectedRoute>
             }
           />
@@ -266,6 +325,7 @@ export const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 };

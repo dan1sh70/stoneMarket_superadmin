@@ -25,7 +25,7 @@ import {
   X,
   Search,
   CheckCircle2,
-  Sparkles,
+  Scan,
   Newspaper,
   Palette
 } from 'lucide-react';
@@ -59,7 +59,7 @@ const navigationConfig: SidebarItem[] = [
   { name: 'Notifications & Announcements', path: '/notifications', icon: Bell },
   { name: 'Activities & Blogs CMS', path: '/activities', icon: Newspaper, badgeStatic: 'Feed', badgeColor: 'bg-blue-600 text-white' },
   { name: 'Admin & Staff Management', path: '/staff', icon: UserCheck },
-  { name: 'Vision OCR & AI Lab', path: '/vision-ocr', icon: Sparkles, badgeStatic: 'AI', badgeColor: 'bg-purple-600 text-white' },
+  { name: 'Vision OCR & Document Lab', path: '/vision-ocr', icon: Scan },
   { name: 'Custom Pages & CMS', path: '/custom-pages', icon: FileText },
   { name: 'Platform Settings', path: '/settings', icon: Settings },
   { name: 'Audit Logs', path: '/audit-logs', icon: FileText },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Megaphone,
   Plus,
@@ -573,13 +574,13 @@ export const AdvertisementManagementPage: React.FC = () => {
                 <RefreshCw className={`w-4 h-4 ${isBannersLoading ? 'animate-spin' : ''}`} />
               </button>
 
-              <button
-                onClick={openCreateModal}
+              <Link
+                to="/advertisements/banners/new"
                 className="flex items-center space-x-1.5 px-4 py-2 bg-primary text-white rounded-xl text-xs font-semibold shadow-sm hover:bg-primary-hover transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span>Upload New Banner Ad</span>
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -596,12 +597,12 @@ export const AdvertisementManagementPage: React.FC = () => {
               <p className="text-xs text-text-secondary mt-1 max-w-sm mx-auto">
                 No ads matched your filters. Create your first promotional banner ad to display on the mobile and web home sliders.
               </p>
-              <button
-                onClick={openCreateModal}
-                className="mt-4 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl shadow-sm hover:bg-primary-hover"
+              <Link
+                to="/advertisements/banners/new"
+                className="mt-4 inline-block px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl shadow-sm hover:bg-primary-hover"
               >
                 Create First Hero Banner
-              </button>
+              </Link>
             </div>
           ) : (
             <>
@@ -705,13 +706,13 @@ export const AdvertisementManagementPage: React.FC = () => {
 
                       {/* Edit & Delete actions */}
                       <div className="flex items-center space-x-1">
-                        <button
-                          onClick={() => openEditModal(item)}
+                        <Link
+                          to={`/advertisements/banners/${item._id}/edit`}
                           className="p-1.5 text-slate-500 hover:text-primary hover:bg-white rounded-lg transition-all"
-                          title="Edit Ad Details"
+                          title="Edit Ad Details on Full Page"
                         >
                           <Edit3 className="w-4 h-4" />
-                        </button>
+                        </Link>
                         <button
                           onClick={() => handleDeleteBanner(item._id, item.title)}
                           className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
