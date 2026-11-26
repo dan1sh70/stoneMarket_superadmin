@@ -1268,20 +1268,6 @@ export const AdvertisementManagementPage: React.FC = () => {
                   accept="image/*"
                   className="hidden"
                 />
-
-                <div className="mt-2">
-                  <label className="block text-[11px] text-slate-500 mb-0.5">Or paste direct Image URL</label>
-                  <input
-                    type="url"
-                    placeholder="https://images.unsplash.com/..."
-                    value={formData.image.startsWith('data:') ? '' : formData.image}
-                    onChange={(e) => {
-                      setFormData({ ...formData, image: e.target.value });
-                      setPreviewImage(e.target.value);
-                    }}
-                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
-                  />
-                </div>
               </div>
 
               {/* Title & Subtitle */}

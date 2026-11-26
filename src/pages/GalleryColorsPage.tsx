@@ -473,21 +473,6 @@ export const GalleryColorsPage: React.FC = () => {
                     className="hidden"
                   />
                 </div>
-
-                {/* Alternative URL input */}
-                <div className="mt-2 flex items-center space-x-2">
-                  <span className="text-[11px] text-slate-400 shrink-0">Or URL:</span>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={formData.image.startsWith('data:') ? '' : formData.image}
-                    onChange={(e) => {
-                      setFormData({ ...formData, image: e.target.value });
-                      setPreviewImage(e.target.value || null);
-                    }}
-                    className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
-                  />
-                </div>
               </div>
 
               {/* Name & Color Group */}
