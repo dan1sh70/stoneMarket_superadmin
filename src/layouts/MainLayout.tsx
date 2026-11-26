@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  GitFork,
   LayoutDashboard,
   Users,
   Building2,
@@ -50,6 +51,7 @@ const navigationConfig: SidebarItem[] = [
   { name: 'Categories & Business Types', path: '/categories', icon: Grid },
   { name: 'Location Management', path: '/locations', icon: MapPin },
   { name: 'Inquiry Management', path: '/inquiries', icon: MessageSquare, badgeKey: 'totalInquiries', badgeColor: 'bg-blue-500' },
+  { name: 'Inquiry Routing Hub', path: '/inquiry-routing', icon: GitFork, badgeStatic: 'Direct', badgeColor: 'bg-emerald-600 text-white' },
   { name: 'Lead Management', path: '/leads', icon: TrendingUp, badgeKey: 'totalLeads', badgeColor: 'bg-purple-500' },
   { name: 'Advertisement Management', path: '/advertisements', icon: Megaphone },
   { name: 'Reports & Complaints', path: '/reports', icon: AlertTriangle, badgeKey: 'pendingSupport', badgeColor: 'bg-red-500' },

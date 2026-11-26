@@ -519,5 +519,31 @@ export const superAdminService = {
     const res = await apiClient.get('/admin/promotions/orders', { params })
       .catch(() => apiClient.get('/v1/admin/promotions/orders', { params }));
     return res.data?.data || res.data;
+  },
+
+  // 25. Dedicated Targeted Inquiry Routing & Vendor Allocation Hub
+  getInquiryRoutingRules: async (params?: { rule_type?: string; status?: string; search?: string }) => {
+    const res = await apiClient.get('/admin/super/inquiry-routing-rules', { params });
+    return res.data?.data || res.data;
+  },
+
+  getInquiryRoutingCandidates: async () => {
+    const res = await apiClient.get('/admin/super/inquiry-routing-rules/candidates');
+    return res.data?.data || res.data;
+  },
+
+  createInquiryRoutingRule: async (payload: any) => {
+    const res = await apiClient.post('/admin/super/inquiry-routing-rules', payload);
+    return res.data?.data || res.data;
+  },
+
+  updateInquiryRoutingRule: async (id: string, payload: any) => {
+    const res = await apiClient.put(`/admin/super/inquiry-routing-rules/${id}`, payload);
+    return res.data?.data || res.data;
+  },
+
+  deleteInquiryRoutingRule: async (id: string) => {
+    const res = await apiClient.delete(`/admin/super/inquiry-routing-rules/${id}`);
+    return res.data?.data || res.data;
   }
 };

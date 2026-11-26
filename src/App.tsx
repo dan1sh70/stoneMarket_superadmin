@@ -11,6 +11,7 @@ import { VerificationCenterPage } from './pages/VerificationCenterPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { LocationManagementPage } from './pages/LocationManagementPage';
 import { InquiryManagementPage } from './pages/InquiryManagementPage';
+import { InquiryRoutingHubPage } from './pages/InquiryRoutingHubPage';
 import { LeadManagementPage } from './pages/LeadManagementPage';
 import { AdvertisementManagementPage } from './pages/AdvertisementManagementPage';
 import { ReportsAndComplaintsPage } from './pages/ReportsAndComplaintsPage';
@@ -140,6 +141,15 @@ export const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <InquiryManagementPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/inquiry-routing"
+            element={
+              <ProtectedRoute>
+                <InquiryRoutingHubPage />
               </ProtectedRoute>
             }
           />
