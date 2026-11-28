@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Newspaper,
   Plus,
@@ -20,7 +20,8 @@ import {
   TrendingUp,
   Bookmark,
   Share2,
-  AlertCircle
+  AlertCircle,
+  Upload
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
@@ -63,6 +64,8 @@ export const ActivitiesBlogPage: React.FC = () => {
 
   // Preview Drawer/Modal State
   const [previewItem, setPreviewItem] = useState<ActivityItem | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form Fields
   const [formData, setFormData] = useState({
@@ -109,6 +112,7 @@ export const ActivitiesBlogPage: React.FC = () => {
 
   const openCreateModal = () => {
     setEditingItem(null);
+    setPreviewImage(null);
     setFormData({
       title: '',
       slug: '',
@@ -130,6 +134,7 @@ export const ActivitiesBlogPage: React.FC = () => {
 
   const openEditModal = (item: ActivityItem) => {
     setEditingItem(item);
+    setPreviewImage(item.image || null);
     setFormData({
       title: item.title,
       slug: item.slug || '',
@@ -147,6 +152,29 @@ export const ActivitiesBlogPage: React.FC = () => {
     });
     setFeedback(null);
     setIsModalOpen(true);
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      alert('Image exceeds 20MB limit.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      setPreviewImage(base64);
+      setFormData((prev) => ({ ...prev, image: base64 }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -577,18 +605,38 @@ export const ActivitiesBlogPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Banner Image URL */}
+              {/* Featured Banner Image Upload (Local File) */}
               <div>
-                <label className="block text-xs font-bold text-text-primary mb-1">Featured Banner Image URL</label>
-                <div className="relative">
-                  <ImageIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="url"
-                    placeholder="https://images.unsplash.com/... or S3 URL"
-                    value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
-                  />
+                <label className="block text-xs font-bold text-text-primary mb-1">
+                  Featured Banner Image (Local File Upload)
+                </label>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleImageFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+
+                <div className="flex items-center space-x-3">
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex-1 border-2 border-dashed border-slate-300 hover:border-primary rounded-xl p-3.5 text-center cursor-pointer transition-colors bg-slate-50 hover:bg-primary/5 flex flex-col items-center justify-center space-y-1"
+                  >
+                    <Upload className="w-4 h-4 text-primary" />
+                    <span className="text-xs font-medium text-text-primary">Click to select image from computer</span>
+                    <span className="text-[10px] text-slate-400">PNG, JPG, WEBP (Max 20MB)</span>
+                  </div>
+
+                  {previewImage ? (
+                    <div className="w-20 h-16 rounded-xl border border-surface-border overflow-hidden bg-slate-100 flex-shrink-0 relative">
+                      <img src={previewImage} alt="Banner preview" className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div className="w-20 h-16 rounded-xl border border-surface-border bg-slate-50 flex items-center justify-center text-slate-400 flex-shrink-0">
+                      <ImageIcon className="w-5 h-5 opacity-40" />
+                    </div>
+                  )}
                 </div>
               </div>
 
