@@ -149,19 +149,34 @@ export const superAdminService = {
     return res.data?.data || res.data;
   },
 
-  createState: async (payload: { name: string }) => {
+  createState: async (payload: { name: string; image?: string }) => {
     const res = await apiClient.post('/admin/super/locations', payload);
-    return res.data;
+    return res.data?.data || res.data;
   },
 
-  addDistrictToState: async (stateId: string, payload: { districtName: string; areaName?: string; pincode?: string }) => {
+  updateState: async (stateId: string, payload: { name?: string; image?: string }) => {
+    const res = await apiClient.put(`/admin/super/locations/${stateId}`, payload);
+    return res.data?.data || res.data;
+  },
+
+  addDistrictToState: async (stateId: string, payload: { districtName: string; areaName?: string; pincode?: string; image?: string }) => {
     const res = await apiClient.post(`/admin/super/locations/${stateId}/districts`, payload);
-    return res.data;
+    return res.data?.data || res.data;
+  },
+
+  updateDistrict: async (stateId: string, districtId: string, payload: { districtName?: string; image?: string }) => {
+    const res = await apiClient.put(`/admin/super/locations/${stateId}/districts/${districtId}`, payload);
+    return res.data?.data || res.data;
+  },
+
+  deleteDistrict: async (stateId: string, districtId: string) => {
+    const res = await apiClient.delete(`/admin/super/locations/${stateId}/districts/${districtId}`);
+    return res.data?.data || res.data;
   },
 
   deleteState: async (stateId: string) => {
     const res = await apiClient.delete(`/admin/super/locations/${stateId}`);
-    return res.data;
+    return res.data?.data || res.data;
   },
 
   // 12. Audit Logs
