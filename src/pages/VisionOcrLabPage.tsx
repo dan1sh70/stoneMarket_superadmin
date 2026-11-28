@@ -19,7 +19,8 @@ import {
   Image as ImageIcon,
   Palette,
   MapPin,
-  Tag
+  Tag,
+  Package
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 
@@ -251,6 +252,28 @@ export const VisionOcrLabPage: React.FC = () => {
                   Upload an image on the left and click "Identify Stone" to view mineral classifications, commercial varieties, and matching supplier products in MongoDB.
                 </p>
               </div>
+            ) : stoneMatchResult.ai_status === 'failed' || !stoneMatchResult.visual_analysis ? (
+              <div className="bg-white rounded-2xl border border-amber-200 p-6 shadow-card space-y-3">
+                <div className="flex items-start space-x-3">
+                  <div className="p-2 bg-amber-100 text-amber-800 rounded-xl shrink-0">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-amber-900">Gemini Vision Service Not Ready</h4>
+                    <p className="text-xs text-amber-700 mt-1 leading-relaxed">
+                      {stoneMatchResult.error || 'The AI service returned permission denied (403) or no valid Gemini API key is configured.'}
+                    </p>
+                    <div className="mt-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800 space-y-1">
+                      <p className="font-semibold">How to fix:</p>
+                      <ul className="list-disc list-inside space-y-0.5 text-[11px] text-amber-700">
+                        <li>Go to <strong>Settings & Configuration → API Keys</strong></li>
+                        <li>Update the <strong>Gemini Vision API Key</strong> with a valid key that has <em>Generative Language API</em> enabled</li>
+                        <li>Alternatively, set <code className="bg-amber-100 px-1 py-0.5 rounded">GEMINI_API_KEY</code> in the backend <code className="bg-amber-100 px-1 py-0.5 rounded">.env</code></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
             ) : (
               <div className="space-y-4 animate-fade-in">
                 {/* Visual Analysis Badge Card */}
@@ -261,7 +284,7 @@ export const VisionOcrLabPage: React.FC = () => {
                       <span>Vision Model Insights</span>
                     </h3>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                      High Confidence
+                      Authentic AI Match
                     </span>
                   </div>
 
@@ -302,43 +325,64 @@ export const VisionOcrLabPage: React.FC = () => {
                 <div className="bg-white rounded-2xl border border-surface-border p-5 shadow-card space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-text-primary">
-                      Exact & Nearby Matches in Database ({stoneMatchResult.matches?.length || 0})
+                      Matching Real Products in Database ({stoneMatchResult.matches?.length || 0})
                     </h3>
-                    <span className="text-xs text-slate-400">Ranked by Texture & Color Similarity</span>
+                    <span className="text-xs text-slate-400">Ranked by Exact Stone Attributes</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {stoneMatchResult.matches?.map((match: any, index: number) => (
-                      <div
-                        key={match._id || index}
-                        className="p-3.5 rounded-xl border border-surface-border hover:border-primary/50 transition-all bg-slate-50/50 space-y-2.5"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              match.similarity_score >= 90
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-blue-100 text-blue-800'
-                            }`}>
-                              {match.similarity_score}% Match • {match.match_type}
+                  {(!stoneMatchResult.matches || stoneMatchResult.matches.length === 0) ? (
+                    <div className="p-8 text-center text-slate-400 bg-slate-50 rounded-xl text-xs space-y-1">
+                      <Package className="w-8 h-8 text-slate-300 mx-auto" />
+                      <p className="font-semibold text-slate-600">No Matching Active Products in Database Yet</p>
+                      <p className="text-[11px] text-slate-400">When suppliers upload active products matching {stoneMatchResult.visual_analysis?.commercial_names?.[0] || 'this variety'}, they will appear here.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {stoneMatchResult.matches?.map((match: any, index: number) => (
+                        <div
+                          key={match._id || index}
+                          className="p-3.5 rounded-xl border border-surface-border hover:border-primary/50 transition-all bg-slate-50/50 space-y-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center space-x-2.5">
+                              <div className="w-10 h-10 rounded-lg bg-slate-200/60 overflow-hidden shrink-0 flex items-center justify-center">
+                                {match.cover_image || (match.images && match.images[0]) ? (
+                                  <img
+                                    src={match.cover_image || match.images[0]}
+                                    alt={match.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <ImageIcon className="w-5 h-5 text-slate-400" />
+                                )}
+                              </div>
+                              <div>
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  match.similarity_score >= 90
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-blue-100 text-blue-800'
+                                }`}>
+                                  {match.similarity_score}% Match • {match.match_type}
+                                </span>
+                                <h4 className="text-xs font-bold text-slate-900 mt-1 line-clamp-1">{match.name}</h4>
+                                <p className="text-[11px] text-slate-500">{match.category || 'Natural Stone Slab'}</p>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60 text-slate-600">
+                            <span className="flex items-center space-x-1">
+                              <MapPin className="w-3 h-3 text-slate-400" />
+                              <span>{match.location}</span>
                             </span>
-                            <h4 className="text-xs font-bold text-slate-900 mt-1 line-clamp-1">{match.name}</h4>
-                            <p className="text-[11px] text-slate-500">{match.category || 'Natural Stone Slab'}</p>
+                            <span className="font-semibold text-primary">
+                              {match.supplier}
+                            </span>
                           </div>
                         </div>
-
-                        <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60 text-slate-600">
-                          <span className="flex items-center space-x-1">
-                            <MapPin className="w-3 h-3 text-slate-400" />
-                            <span>{match.location}</span>
-                          </span>
-                          <span className="font-semibold text-primary">
-                            {match.supplier}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
