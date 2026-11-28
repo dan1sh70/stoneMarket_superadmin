@@ -67,6 +67,13 @@ export const superAdminService = {
     return res.data;
   },
 
+  getListingById: async (listingId: string) => {
+    const res = await apiClient.get(`/v1/admin/listings/${listingId}`)
+      .catch(() => apiClient.get(`/admin/listings/${listingId}`))
+      .catch(() => apiClient.get(`/catalogue/${listingId}`));
+    return res.data?.data || res.data;
+  },
+
   deleteListing: async (listingId: string) => {
     const res = await apiClient.delete(`/v1/admin/listings/${listingId}`)
       .catch(() => apiClient.delete(`/admin/listings/${listingId}`));

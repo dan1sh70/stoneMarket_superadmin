@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Package,
   Search,
@@ -8,13 +9,15 @@ import {
   Trash2,
   RefreshCw,
   Tag,
-  DollarSign
+  DollarSign,
+  Eye
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 import { ProductListing } from '../types';
 import { Pagination } from '../components/Pagination';
 
 export const CatalogueManagementPage: React.FC = () => {
+  const navigate = useNavigate();
   const [listings, setListings] = useState<ProductListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -171,12 +174,25 @@ export const CatalogueManagementPage: React.FC = () => {
                   return (
                     <tr key={item._id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-4 font-semibold text-text-primary">
-                        <div className="flex items-center space-x-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-600 shrink-0">
-                            <Package className="w-4 h-4 text-primary" />
+                        <div
+                          onClick={() => navigate(`/catalogue/${item._id}`)}
+                          className="flex items-center space-x-2.5 cursor-pointer group"
+                        >
+                          <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-600 shrink-0 overflow-hidden border border-slate-200 group-hover:border-primary transition-colors">
+                            {item.cover_image || (item.images && item.images[0]) ? (
+                              <img
+                                src={item.cover_image || item.images![0]}
+                                alt={item.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Package className="w-4 h-4 text-primary" />
+                            )}
                           </div>
                           <div>
-                            <p className="font-semibold text-text-primary line-clamp-1">{item.name}</p>
+                            <p className="font-semibold text-text-primary line-clamp-1 group-hover:text-primary transition-colors">
+                              {item.name}
+                            </p>
                             <p className="text-[10px] text-slate-400">
                               Sector: {item.business_type?.replace(/_/g, ' ') || 'Industrial'}
                             </p>
@@ -199,19 +215,27 @@ export const CatalogueManagementPage: React.FC = () => {
                           {item.status || 'active'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right space-x-2">
+                      <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          onClick={() => navigate(`/catalogue/${item._id}`)}
+                          className="p-1.5 text-slate-500 hover:text-primary hover:bg-slate-100 rounded-lg transition-colors inline-flex items-center space-x-1 text-[11px] font-semibold"
+                          title="View Details"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
+                        </button>
                         <button
                           onClick={() => handleStatusToggle(item._id, item.status || 'active')}
-                          className="text-[11px] font-semibold text-primary hover:underline"
+                          className="text-[11px] font-semibold text-primary hover:underline px-1.5 py-1"
                         >
                           {item.status === 'active' ? 'Deactivate' : 'Activate'}
                         </button>
                         <button
                           onClick={() => handleDelete(item._id)}
-                          className="text-red-500 hover:text-red-700 p-1 rounded"
+                          className="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors inline-block"
                           title="Delete Listing"
                         >
-                          <Trash2 className="w-3.5 h-3.5 inline" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>
