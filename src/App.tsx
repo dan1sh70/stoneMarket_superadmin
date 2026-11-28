@@ -10,6 +10,7 @@ import { BusinessManagementPage } from './pages/BusinessManagementPage';
 import { CatalogueManagementPage } from './pages/CatalogueManagementPage';
 import { VerificationCenterPage } from './pages/VerificationCenterPage';
 import { CategoriesPage } from './pages/CategoriesPage';
+import { CategoryFormPage } from './pages/CategoryFormPage';
 import { LocationManagementPage } from './pages/LocationManagementPage';
 import { InquiryManagementPage } from './pages/InquiryManagementPage';
 import { InquiryRoutingHubPage } from './pages/InquiryRoutingHubPage';
@@ -146,6 +147,24 @@ export const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <CategoriesPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/categories/new"
+            element={
+              <ProtectedRoute>
+                <CategoryFormPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/categories/:id/edit"
+            element={
+              <ProtectedRoute>
+                <CategoryFormPage />
               </ProtectedRoute>
             }
           />

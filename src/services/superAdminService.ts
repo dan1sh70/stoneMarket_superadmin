@@ -118,24 +118,29 @@ export const superAdminService = {
   },
 
   // 10. Categories Management (CRUD with DB fallback & auto-seed)
-  getCategories: async () => {
-    const res = await apiClient.get('/admin/super/categories');
+  getCategories: async (params?: { type?: string }) => {
+    const res = await apiClient.get('/admin/super/categories', { params });
     return res.data?.data || res.data;
   },
 
-  createCategory: async (payload: { name: string; slug?: string; description?: string }) => {
+  getCategoryById: async (id: string, params?: { type?: string }) => {
+    const res = await apiClient.get(`/admin/super/categories/${id}`, { params });
+    return res.data?.data || res.data;
+  },
+
+  createCategory: async (payload: { name: string; slug?: string; description?: string; type?: string; image?: string; sort_order?: number; status?: string }) => {
     const res = await apiClient.post('/admin/super/categories', payload);
-    return res.data;
+    return res.data?.data || res.data;
   },
 
   updateCategory: async (id: string, payload: any) => {
     const res = await apiClient.put(`/admin/super/categories/${id}`, payload);
-    return res.data;
+    return res.data?.data || res.data;
   },
 
-  deleteCategory: async (id: string) => {
-    const res = await apiClient.delete(`/admin/super/categories/${id}`);
-    return res.data;
+  deleteCategory: async (id: string, params?: { type?: string }) => {
+    const res = await apiClient.delete(`/admin/super/categories/${id}`, { params });
+    return res.data?.data || res.data;
   },
 
   // 11. Locations Management (CRUD with DB hierarchy & auto-seed)
