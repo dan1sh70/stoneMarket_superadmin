@@ -56,6 +56,10 @@ export const InquiryRoutingRuleFormPage: React.FC = () => {
 
   const [selectedVendorId, setSelectedVendorId] = useState('');
   const [vendorRegionsInput, setVendorRegionsInput] = useState('All India');
+  const [vendorSearch, setVendorSearch] = useState('');
+  const [vendorStateFilter, setVendorStateFilter] = useState('');
+  const [vendorDistrictFilter, setVendorDistrictFilter] = useState('');
+  const [vendorCategoryFilter, setVendorCategoryFilter] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -401,53 +405,144 @@ export const InquiryRoutingRuleFormPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Add Vendor Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
-            <div className="md:col-span-6">
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Choose Registered Vendor</label>
-              <select
-                value={selectedVendorId}
-                onChange={(e) => setSelectedVendorId(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-primary"
-              >
-                <option value="">-- Pick Vendor --</option>
-                {candidates.vendors.map((v) => (
-                  <option key={v._id} value={v._id}>
-                    {v.business_name} ({v.business_type || v.category || 'Vendor'}) - {v.address?.state || 'India'}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Vendor Filters */}
+          {(() => {
+            const getVendorName = (v: any) => v.company_name || v.business_name || v.businessName || 'Unnamed Vendor';
+            const getVendorType = (v: any) => v.business_type || v.category || 'Vendor';
 
-            <div className="md:col-span-4">
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Applicable Regions</label>
-              <input
-                type="text"
-                placeholder="e.g. Rajasthan, All India"
-                value={vendorRegionsInput}
-                onChange={(e) => setVendorRegionsInput(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary"
-              />
-            </div>
+            const uniqueStates = Array.from(new Set(candidates.vendors.map((v) => v.address?.state).filter(Boolean))).sort();
+            const uniqueDistricts = Array.from(
+              new Set(
+                candidates.vendors
+                  .filter((v) => !vendorStateFilter || v.address?.state === vendorStateFilter)
+                  .map((v) => v.address?.district)
+                  .filter(Boolean)
+              )
+            ).sort();
+            const uniqueCategories = Array.from(new Set(candidates.vendors.map((v) => getVendorType(v)).filter(Boolean))).sort();
 
-            <div className="md:col-span-2 flex items-end">
-              <button
-                type="button"
-                onClick={handleAddVendor}
-                disabled={!selectedVendorId}
-                className="w-full py-2 px-3 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-xl disabled:opacity-40 transition-all flex items-center justify-center space-x-1"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Assign</span>
-              </button>
-            </div>
-          </div>
+            const filteredVendors = candidates.vendors.filter((v) => {
+              const name = getVendorName(v).toLowerCase();
+              const state = v.address?.state || '';
+              const district = v.address?.district || '';
+              const cat = getVendorType(v);
+
+              if (vendorSearch && !name.includes(vendorSearch.toLowerCase())) return false;
+              if (vendorStateFilter && state !== vendorStateFilter) return false;
+              if (vendorDistrictFilter && district !== vendorDistrictFilter) return false;
+              if (vendorCategoryFilter && cat !== vendorCategoryFilter) return false;
+              return true;
+            });
+
+            return (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 p-3 bg-slate-50/80 rounded-xl border border-slate-200/80">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Search Vendor Name</label>
+                    <input
+                      type="text"
+                      placeholder="Type business name..."
+                      value={vendorSearch}
+                      onChange={(e) => setVendorSearch(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">State</label>
+                    <select
+                      value={vendorStateFilter}
+                      onChange={(e) => {
+                        setVendorStateFilter(e.target.value);
+                        setVendorDistrictFilter('');
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
+                    >
+                      <option value="">All States</option>
+                      {uniqueStates.map((s: any) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">District</label>
+                    <select
+                      value={vendorDistrictFilter}
+                      onChange={(e) => setVendorDistrictFilter(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
+                    >
+                      <option value="">All Districts</option>
+                      {uniqueDistricts.map((d: any) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Category / Type</label>
+                    <select
+                      value={vendorCategoryFilter}
+                      onChange={(e) => setVendorCategoryFilter(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-primary"
+                    >
+                      <option value="">All Categories</option>
+                      {uniqueCategories.map((c: any) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Add Vendor Bar */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                  <div className="md:col-span-6">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Choose Registered Vendor ({filteredVendors.length} matching)
+                    </label>
+                    <select
+                      value={selectedVendorId}
+                      onChange={(e) => setSelectedVendorId(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-primary"
+                    >
+                      <option value="">-- Pick Vendor --</option>
+                      {filteredVendors.map((v) => (
+                        <option key={v._id} value={v._id}>
+                          {getVendorName(v)} ({getVendorType(v)}) - {v.address?.district ? `${v.address.district}, ` : ''}{v.address?.state || 'India'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Applicable Regions</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Rajasthan, All India"
+                      value={vendorRegionsInput}
+                      onChange={(e) => setVendorRegionsInput(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 flex items-end">
+                    <button
+                      type="button"
+                      onClick={handleAddVendor}
+                      disabled={!selectedVendorId}
+                      className="w-full py-2 px-3 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-xl disabled:opacity-40 transition-all flex items-center justify-center space-x-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Assign</span>
+                    </button>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
 
           {/* List of Vendors */}
           {formData.assigned_vendors.length > 0 ? (
             <div className="space-y-2 pt-2">
               {formData.assigned_vendors.map((item, idx) => {
-                const vendorName = item.vendor_id?.business_name || 'Selected Vendor';
+                const vendorName = item.vendor_id?.company_name || item.vendor_id?.business_name || item.vendor_id?.businessName || 'Selected Vendor';
                 const vendorType = item.vendor_id?.business_type || item.vendor_id?.category || 'Vendor';
                 const state = item.vendor_id?.address?.state || '';
 
