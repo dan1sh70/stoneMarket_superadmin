@@ -15,6 +15,7 @@ import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
 
 import { useNavigate } from 'react-router-dom';
+import { PageSkeleton } from '../components/PageSkeleton';
 export const BusinessManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<any[]>([]);
@@ -176,8 +177,8 @@ export const BusinessManagementPage: React.FC = () => {
             <tbody className="divide-y divide-surface-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading registered businesses...
+                  <td colSpan={6} className="p-0">
+                    <PageSkeleton variant="table" rows={6} />
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (

@@ -17,6 +17,7 @@ import { User } from '../types';
 import { Pagination } from '../components/Pagination';
 
 import { useNavigate } from 'react-router-dom';
+import { PageSkeleton } from '../components/PageSkeleton';
 export const UserManagementPage: React.FC = () => {
   const navigate = useNavigate();
   const [users, setUsers] = useState<User[]>([]);
@@ -169,8 +170,8 @@ export const UserManagementPage: React.FC = () => {
             <tbody className="divide-y divide-surface-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Loading users securely from backend...
+                  <td colSpan={6} className="p-0">
+                    <PageSkeleton variant="table" rows={6} />
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (

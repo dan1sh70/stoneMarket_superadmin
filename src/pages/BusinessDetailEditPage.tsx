@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { superAdminService } from '../services/superAdminService';
 import { useToast } from '../components/Toast';
+import { PageSkeleton } from '../components/PageSkeleton';
 
 export const BusinessDetailEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -152,12 +153,7 @@ export const BusinessDetailEditPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="p-12 text-center text-slate-400 text-sm">
-        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
-        Loading business & catalog details...
-      </div>
-    );
+    return <PageSkeleton variant="detail" />;
   }
 
   if (!business) {

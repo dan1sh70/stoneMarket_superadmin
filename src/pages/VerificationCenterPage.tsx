@@ -14,6 +14,7 @@ import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
 
 import { useNavigate } from 'react-router-dom';
+import { PageSkeleton } from '../components/PageSkeleton';
 export const VerificationCenterPage: React.FC = () => {
   const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<any[]>([]);
@@ -103,8 +104,8 @@ export const VerificationCenterPage: React.FC = () => {
       {/* Queue Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
-          <div className="col-span-full py-12 text-center text-slate-400 text-xs">
-            Loading verification queue...
+          <div className="col-span-full">
+            <PageSkeleton variant="cards" rows={6} />
           </div>
         ) : businesses.length === 0 ? (
           <div className="col-span-full py-12 text-center text-slate-400 text-xs">
