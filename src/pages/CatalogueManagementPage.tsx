@@ -27,14 +27,20 @@ export const CatalogueManagementPage: React.FC = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
 
   const loadListings = async () => {
     setIsLoading(true);
     try {
       const data = await superAdminService.getListings({
         status: statusFilter || undefined,
+        search: search || undefined,
+        page: currentPage,
+        limit: pageSize,
       });
-      setListings(Array.isArray(data) ? data : data.data?.items || data.data || []);
+      const list = Array.isArray(data) ? data : data.items || data.data?.items || data.data || [];
+      setListings(list);
+      setTotalItems(data?.total ?? list.length);
     } catch (err) {
       console.error('Failed to load listings', err);
     } finally {
@@ -44,7 +50,7 @@ export const CatalogueManagementPage: React.FC = () => {
 
   useEffect(() => {
     loadListings();
-  }, [statusFilter]);
+  }, [statusFilter, currentPage, pageSize]);
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this listing permanently from the catalogue?')) {
@@ -249,7 +255,7 @@ export const CatalogueManagementPage: React.FC = () => {
         {filtered.length > 0 && (
           <Pagination
             currentPage={currentPage}
-            totalItems={filtered.length}
+            totalItems={totalItems || filtered.length}
             pageSize={pageSize}
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}

@@ -60,7 +60,7 @@ export const superAdminService = {
   },
 
   // 5. Catalogue & Listing Management
-  getListings: async (params?: { status?: string; category?: string; page?: number; limit?: number }) => {
+  getListings: async (params?: { status?: string; category?: string; search?: string; page?: number; limit?: number }) => {
     const res = await apiClient.get('/v1/admin/listings', { params })
       .catch(() => apiClient.get('/admin/listings', { params }))
       .catch(() => apiClient.get('/catalogue', { params }));
