@@ -88,10 +88,7 @@ export const CatalogueManagementPage: React.FC = () => {
     );
   });
 
-  const paginatedListings = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const paginatedListings = filtered;
 
   return (
     <div className="space-y-6">
