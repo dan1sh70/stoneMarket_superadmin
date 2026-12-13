@@ -24,15 +24,16 @@ export const VerificationCenterPage: React.FC = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
+  const [totalItems, setTotalItems] = useState(0);
 
-  const loadPending = async () => {
+  const loadPending = async (page = currentPage, limit = pageSize) => {
     setIsLoading(true);
     try {
-      const data = await superAdminService.getBusinesses();
-      const list = Array.isArray(data) ? data : data.data?.businesses || data.data || [];
-      // Surface unverified records first
-      list.sort((a: any, b: any) => (a.is_verified === b.is_verified ? 0 : a.is_verified ? 1 : -1));
+      const data = await superAdminService.getBusinesses({ page, limit });
+      const payload = data?.data || data;
+      const list = Array.isArray(payload) ? payload : payload?.items || payload?.businesses || [];
       setBusinesses(list);
+      setTotalItems(payload?.total ?? list.length);
     } catch (err) {
       console.error('Failed to load pending verifications', err);
     } finally {
@@ -41,8 +42,8 @@ export const VerificationCenterPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadPending();
-  }, []);
+    loadPending(currentPage, pageSize);
+  }, [currentPage, pageSize]);
 
   const handleApprove = async (id: string) => {
     try {
@@ -86,7 +87,7 @@ export const VerificationCenterPage: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={loadPending}
+          onClick={() => loadPending(currentPage, pageSize)}
           className="p-2 border border-surface-border bg-white rounded-lg text-slate-600 hover:text-primary transition-all text-xs font-semibold flex items-center space-x-1"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -112,9 +113,7 @@ export const VerificationCenterPage: React.FC = () => {
             No enterprises requiring verification review.
           </div>
         ) : (
-          businesses
-            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-            .map((b) => {
+          businesses.map((b) => {
             const name = b.company_name || b.businessName || 'Industrial Vendor';
             const gst = b.gst_number || b.gstNumber || 'Not Uploaded';
             const verified = b.is_verified || b.badges?.verified;
@@ -239,7 +238,7 @@ export const VerificationCenterPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-sm">
           <Pagination
             currentPage={currentPage}
-            totalItems={businesses.length}
+            totalItems={totalItems || businesses.length}
             pageSize={pageSize}
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}

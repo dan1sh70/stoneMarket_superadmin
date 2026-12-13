@@ -44,7 +44,7 @@ export const superAdminService = {
   },
 
   // 4. Business Management & Verifications
-  getBusinesses: async (params?: { business_type?: string; is_verified?: boolean; status?: string }) => {
+  getBusinesses: async (params?: { business_type?: string; is_verified?: boolean; status?: string; search?: string; page?: number; limit?: number }) => {
     const res = await apiClient.get('/admin/super/businesses', { params });
     return res.data?.data || res.data;
   },
