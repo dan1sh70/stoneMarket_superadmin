@@ -7,6 +7,7 @@ import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { UserManagementPage } from './pages/UserManagementPage';
 import { BusinessManagementPage } from './pages/BusinessManagementPage';
+import { BusinessDetailEditPage } from './pages/BusinessDetailEditPage';
 import { CatalogueManagementPage } from './pages/CatalogueManagementPage';
 import { CatalogueDetailPage } from './pages/CatalogueDetailPage';
 import { VerificationCenterPage } from './pages/VerificationCenterPage';
@@ -94,6 +95,15 @@ export const App: React.FC = () => {
             element={
               <ProtectedRoute>
                 <BusinessManagementPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/businesses/:id"
+            element={
+              <ProtectedRoute>
+                <BusinessDetailEditPage />
               </ProtectedRoute>
             }
           />

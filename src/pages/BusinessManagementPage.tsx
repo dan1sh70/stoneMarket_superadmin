@@ -14,7 +14,9 @@ import {
 import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
 
+import { useNavigate } from 'react-router-dom';
 export const BusinessManagementPage: React.FC = () => {
+  const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -193,7 +195,11 @@ export const BusinessManagementPage: React.FC = () => {
                   const city = b.address?.district || b.city || 'Rajasthan';
 
                   return (
-                    <tr key={b._id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr
+                      key={b._id}
+                      onClick={() => navigate(`/businesses/${b._id}`)}
+                      className="hover:bg-slate-50/70 transition-colors cursor-pointer"
+                    >
                       <td className="py-3 px-4 font-semibold text-text-primary">
                         <div className="flex items-center space-x-2.5">
                           <div className="w-7 h-7 rounded-md bg-navy-900/10 flex items-center justify-center font-bold text-xs text-navy-900">

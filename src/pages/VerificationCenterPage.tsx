@@ -13,7 +13,9 @@ import {
 import { superAdminService } from '../services/superAdminService';
 import { Pagination } from '../components/Pagination';
 
+import { useNavigate } from 'react-router-dom';
 export const VerificationCenterPage: React.FC = () => {
+  const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
@@ -118,7 +120,8 @@ export const VerificationCenterPage: React.FC = () => {
             return (
               <div
                 key={b._id}
-                className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-4"
+                onClick={() => navigate(`/businesses/${b._id}`)}
+                className="bg-white p-5 rounded-2xl border border-surface-border shadow-card flex flex-col justify-between space-y-4 cursor-pointer hover:border-primary/50 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">

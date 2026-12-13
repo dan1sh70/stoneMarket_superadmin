@@ -1,0 +1,577 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Building2,
+  Save,
+  Package,
+  Trash2,
+  Upload,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  Edit3,
+  X,
+  RefreshCw,
+  Image as ImageIcon
+} from 'lucide-react';
+import { superAdminService } from '../services/superAdminService';
+import { useToast } from '../components/Toast';
+
+export const BusinessDetailEditPage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const [loading, setLoading] = useState(true);
+  const [savingBiz, setSavingBiz] = useState(false);
+  const [business, setBusiness] = useState<any>(null);
+  const [products, setProducts] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
+
+  // Business edit form
+  const [bizForm, setBizForm] = useState<any>({});
+
+  // Product edit modal state
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [prodForm, setProdForm] = useState<any>({});
+  const [savingProd, setSavingProd] = useState(false);
+
+  const fetchDetail = async () => {
+    if (!id) return;
+    setLoading(true);
+    try {
+      const data = await superAdminService.getBusinessFullDetail(id);
+      setBusiness(data.business);
+      setProducts(data.products || []);
+      setServices(data.services || []);
+      setBizForm({
+        company_name: data.business.company_name || '',
+        business_type: data.business.business_type || '',
+        status: data.business.status || 'pending',
+        is_verified: Boolean(data.business.is_verified),
+        verification_status: data.business.verification_status || 'pending',
+        gst_number: data.business.gst_number || '',
+        iec_number: data.business.iec_number || '',
+        ec_number: data.business.ec_number || '',
+        phone: data.business.phone || data.business.owners?.[0]?.phone || '',
+        email: data.business.email || data.business.userId?.email || '',
+        website: data.business.website || '',
+        established_year: data.business.established_year || '',
+        monthly_capacity: data.business.monthly_capacity || '',
+        company_details: data.business.company_details || data.business.about_business || '',
+        address: {
+          state: data.business.address?.state || '',
+          district: data.business.address?.district || '',
+          area: data.business.address?.area || '',
+          full_address: data.business.address?.full_address || '',
+          postal_code: data.business.address?.postal_code || ''
+        }
+      });
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to load business details');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDetail();
+  }, [id]);
+
+  const handleSaveBusiness = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!business?._id) return;
+    setSavingBiz(true);
+    try {
+      const updated = await superAdminService.updateBusinessFullDetail(business._id, bizForm);
+      setBusiness(updated);
+      toast.success('Business information updated successfully');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update business');
+    } finally {
+      setSavingBiz(false);
+    }
+  };
+
+  const openEditProduct = (p: any) => {
+    setEditingProduct(p);
+    setProdForm({
+      name: p.name || '',
+      category: p.category || '',
+      price: p.price ?? p.selling_price ?? '',
+      pricing_unit: p.pricing_unit || 'Sq.ft',
+      status: p.status || 'active',
+      availability_status: p.availability_status || 'in_stock',
+      finish: p.finish || '',
+      quality: p.quality || '',
+      material: p.material || '',
+      description: p.description || '',
+      images: Array.isArray(p.images) ? [...p.images] : p.cover_image ? [p.cover_image] : []
+    });
+  };
+
+  const handleDeleteProductImage = (idx: number) => {
+    setProdForm((prev: any) => ({
+      ...prev,
+      images: prev.images.filter((_: any, i: number) => i !== idx)
+    }));
+  };
+
+  const handleUploadProductImages = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setProdForm((prev: any) => ({
+            ...prev,
+            images: [...(prev.images || []), reader.result]
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProduct?._id) return;
+    setSavingProd(true);
+    try {
+      const updated = await superAdminService.updateAdminProduct(editingProduct._id, prodForm);
+      setProducts((prev) => prev.map((p) => (p._id === updated._id ? updated : p)));
+      setEditingProduct(null);
+      toast.success('Product & images updated successfully');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update product');
+    } finally {
+      setSavingProd(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-12 text-center text-slate-400 text-sm">
+        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
+        Loading business & catalog details...
+      </div>
+    );
+  }
+
+  if (!business) {
+    return (
+      <div className="p-12 text-center space-y-3">
+        <p className="text-sm font-semibold text-slate-600">Business profile not found for this account.</p>
+        <button
+          onClick={() => navigate(-1)}
+          className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold"
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-6xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => navigate(-1)}
+            className="p-2 rounded-xl border border-surface-border bg-white hover:bg-slate-50 text-slate-600"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <div className="flex items-center space-x-2">
+              <h1 className="text-xl font-bold text-text-primary">{business.company_name}</h1>
+              {business.is_verified && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center space-x-1">
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Verified</span>
+                </span>
+              )}
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-primary uppercase">
+                {business.business_type}
+              </span>
+            </div>
+            <p className="text-xs text-text-secondary mt-0.5">
+              ID: {business._id} • User: {business.userId?.name || 'N/A'} ({business.userId?.mobile || business.userId?.email || 'No contact'})
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Business Information Edit Form */}
+      <form onSubmit={handleSaveBusiness} className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-5">
+        <div className="flex items-center justify-between border-b border-surface-border pb-3">
+          <h2 className="text-sm font-bold text-text-primary flex items-center space-x-2">
+            <Building2 className="w-4 h-4 text-primary" />
+            <span>Complete Business Information</span>
+          </h2>
+          <button
+            type="submit"
+            disabled={savingBiz}
+            className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition flex items-center space-x-1.5 disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{savingBiz ? 'Saving...' : 'Save Business Info'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Company Name</label>
+            <input
+              type="text"
+              value={bizForm.company_name}
+              onChange={(e) => setBizForm({ ...bizForm, company_name: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Business Type</label>
+            <input
+              type="text"
+              value={bizForm.business_type}
+              onChange={(e) => setBizForm({ ...bizForm, business_type: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Account Status</label>
+            <select
+              value={bizForm.status}
+              onChange={(e) => setBizForm({ ...bizForm, status: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            >
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Verification Status</label>
+            <select
+              value={bizForm.verification_status}
+              onChange={(e) =>
+                setBizForm({
+                  ...bizForm,
+                  verification_status: e.target.value,
+                  is_verified: e.target.value === 'approved'
+                })
+              }
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            >
+              <option value="pending">Pending</option>
+              <option value="approved">Approved (Verified)</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Phone</label>
+            <input
+              type="text"
+              value={bizForm.phone}
+              onChange={(e) => setBizForm({ ...bizForm, phone: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Email</label>
+            <input
+              type="text"
+              value={bizForm.email}
+              onChange={(e) => setBizForm({ ...bizForm, email: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">GST Number</label>
+            <input
+              type="text"
+              value={bizForm.gst_number}
+              onChange={(e) => setBizForm({ ...bizForm, gst_number: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">IEC Number</label>
+            <input
+              type="text"
+              value={bizForm.iec_number}
+              onChange={(e) => setBizForm({ ...bizForm, iec_number: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">EC Number</label>
+            <input
+              type="text"
+              value={bizForm.ec_number}
+              onChange={(e) => setBizForm({ ...bizForm, ec_number: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">State</label>
+            <input
+              type="text"
+              value={bizForm.address?.state || ''}
+              onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, state: e.target.value } })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">District</label>
+            <input
+              type="text"
+              value={bizForm.address?.district || ''}
+              onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, district: e.target.value } })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Area / Industrial Zone</label>
+            <input
+              type="text"
+              value={bizForm.address?.area || ''}
+              onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, area: e.target.value } })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <label className="block font-semibold text-slate-600 mb-1">Full Address</label>
+            <input
+              type="text"
+              value={bizForm.address?.full_address || ''}
+              onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, full_address: e.target.value } })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <label className="block font-semibold text-slate-600 mb-1">About Business</label>
+            <textarea
+              rows={3}
+              value={bizForm.company_details}
+              onChange={(e) => setBizForm({ ...bizForm, company_details: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        {/* Owners */}
+        {business.owners?.length > 0 && (
+          <div className="pt-2 border-t border-surface-border">
+            <h3 className="text-xs font-bold text-slate-700 mb-2">Owners / Contacts ({business.owners.length})</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {business.owners.map((o: any, i: number) => (
+                <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-800">{o.name || 'Owner'}</p>
+                    <p className="text-slate-500">{o.designation || 'Director'}</p>
+                  </div>
+                  <div className="text-right text-slate-600">
+                    <p className="flex items-center justify-end gap-1"><Phone className="w-3 h-3" /> {o.phone || 'N/A'}</p>
+                    <p className="text-[10px] text-slate-400">WA: {o.whatsapp || 'N/A'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </form>
+
+      {/* Product Catalog Section */}
+      <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-4">
+        <div className="flex items-center justify-between border-b border-surface-border pb-3">
+          <h2 className="text-sm font-bold text-text-primary flex items-center space-x-2">
+            <Package className="w-4 h-4 text-primary" />
+            <span>Business Catalog ({products.length + services.length} Items)</span>
+          </h2>
+        </div>
+
+        {products.length === 0 && services.length === 0 ? (
+          <p className="text-xs text-slate-400 py-6 text-center">No products or services uploaded by this business yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {products.map((p) => {
+              const img = p.cover_image || p.images?.[0];
+              return (
+                <div key={p._id} className="border border-surface-border rounded-2xl overflow-hidden bg-slate-50/50 flex flex-col">
+                  <div className="h-40 bg-slate-200 relative">
+                    {img ? (
+                      <img src={img} alt={p.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-400">
+                        <ImageIcon className="w-8 h-8" />
+                      </div>
+                    )}
+                    <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-slate-700">
+                      {p.images?.length || 0} photos
+                    </span>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900 line-clamp-1">{p.name}</h4>
+                      <p className="text-[11px] text-slate-500">{p.category || 'Stone Product'}</p>
+                      <p className="text-xs font-bold text-primary mt-1">
+                        ₹{p.price || p.selling_price || p.priceRange?.min || 0} / {p.pricing_unit || 'Sq.ft'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openEditProduct(p)}
+                      className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit Product & Images</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Edit Product & Images Modal */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveProduct}
+            className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-surface-border pb-3">
+              <h3 className="text-sm font-bold text-text-primary">Edit Product & Manage Images</h3>
+              <button type="button" onClick={() => setEditingProduct(null)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Product Name</label>
+                <input
+                  type="text"
+                  value={prodForm.name}
+                  onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Category</label>
+                <input
+                  type="text"
+                  value={prodForm.category}
+                  onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Price (₹)</label>
+                <input
+                  type="number"
+                  value={prodForm.price}
+                  onChange={(e) => setProdForm({ ...prodForm, price: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Pricing Unit</label>
+                <input
+                  type="text"
+                  value={prodForm.pricing_unit}
+                  onChange={(e) => setProdForm({ ...prodForm, pricing_unit: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Status</label>
+                <select
+                  value={prodForm.status}
+                  onChange={(e) => setProdForm({ ...prodForm, status: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                >
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Material / Finish</label>
+                <input
+                  type="text"
+                  value={prodForm.finish}
+                  onChange={(e) => setProdForm({ ...prodForm, finish: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-slate-600 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={prodForm.description}
+                  onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+            </div>
+
+            {/* Product Images Manager */}
+            <div className="space-y-2 pt-2 border-t border-surface-border">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-700">Product Images ({prodForm.images?.length || 0})</label>
+                <label className="cursor-pointer px-3 py-1.5 bg-blue-50 text-primary hover:bg-blue-100 rounded-xl text-xs font-semibold flex items-center space-x-1.5">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload New Images</span>
+                  <input type="file" accept="image/*" multiple onChange={handleUploadProductImages} className="hidden" />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                {(prodForm.images || []).map((img: string, idx: number) => (
+                  <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-200 h-24 bg-slate-100">
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProductImage(idx)}
+                      className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-lg opacity-90 hover:opacity-100"
+                      title="Delete image"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-3 border-t border-surface-border">
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingProd}
+                className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-700 disabled:opacity-50"
+              >
+                {savingProd ? 'Saving...' : 'Save Product Changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};

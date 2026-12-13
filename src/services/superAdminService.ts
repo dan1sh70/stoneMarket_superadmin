@@ -572,5 +572,21 @@ export const superAdminService = {
   deleteInquiryRoutingRule: async (id: string) => {
     const res = await apiClient.delete(`/admin/super/inquiry-routing-rules/${id}`);
     return res.data?.data || res.data;
+  },
+
+  // --- FULL BUSINESS DETAIL & PRODUCT EDIT ---
+  getBusinessFullDetail: async (id: string) => {
+    const res = await apiClient.get(`/admin/super/businesses/${id}`);
+    return res.data.data;
+  },
+
+  updateBusinessFullDetail: async (id: string, payload: any) => {
+    const res = await apiClient.put(`/admin/super/businesses/${id}`, payload);
+    return res.data.data;
+  },
+
+  updateAdminProduct: async (id: string, payload: any) => {
+    const res = await apiClient.put(`/admin/super/products/${id}`, payload);
+    return res.data.data;
   }
 };

@@ -16,7 +16,9 @@ import { superAdminService } from '../services/superAdminService';
 import { User } from '../types';
 import { Pagination } from '../components/Pagination';
 
+import { useNavigate } from 'react-router-dom';
 export const UserManagementPage: React.FC = () => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -179,7 +181,11 @@ export const UserManagementPage: React.FC = () => {
                 </tr>
               ) : (
                 paginatedUsers.map((u) => (
-                  <tr key={u._id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr
+                    key={u._id}
+                    onClick={() => navigate(`/businesses/${u._id}`)}
+                    className="hover:bg-slate-50/70 transition-colors cursor-pointer"
+                  >
                     <td className="py-3 px-4 font-semibold text-text-primary">
                       <div className="flex items-center space-x-2.5">
                         <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs text-navy-900">
