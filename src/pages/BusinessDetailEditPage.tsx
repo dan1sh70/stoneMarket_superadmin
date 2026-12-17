@@ -60,13 +60,19 @@ export const BusinessDetailEditPage: React.FC = () => {
         website: data.business.website || '',
         established_year: data.business.established_year || '',
         monthly_capacity: data.business.monthly_capacity || '',
+        capacity_unit: data.business.capacity_unit || 'Ton',
+        working_times: data.business.working_times || data.business.factory_timings || '',
+        premises_status: data.business.premises_status || '',
+        machines: Array.isArray(data.business.machines) ? data.business.machines : [],
+        owners: Array.isArray(data.business.owners) ? data.business.owners : [],
         company_details: data.business.company_details || data.business.about_business || '',
         address: {
           state: data.business.address?.state || '',
           district: data.business.address?.district || '',
           area: data.business.address?.area || '',
           full_address: data.business.address?.full_address || '',
-          postal_code: data.business.address?.postal_code || ''
+          postal_code: data.business.address?.postal_code || '',
+          google_map_location: data.business.address?.google_map_location || ''
         }
       });
     } catch (err: any) {
@@ -343,6 +349,35 @@ export const BusinessDetailEditPage: React.FC = () => {
             />
           </div>
 
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Established Year</label>
+            <input
+              type="text"
+              value={bizForm.established_year}
+              onChange={(e) => setBizForm({ ...bizForm, established_year: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Monthly Capacity ({bizForm.capacity_unit || 'Ton'})</label>
+            <input
+              type="text"
+              value={bizForm.monthly_capacity}
+              onChange={(e) => setBizForm({ ...bizForm, monthly_capacity: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-slate-600 mb-1">Working Times</label>
+            <input
+              type="text"
+              placeholder="e.g. 9:00 AM - 6:00 PM"
+              value={bizForm.working_times}
+              onChange={(e) => setBizForm({ ...bizForm, working_times: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+          </div>
+
           <div className="md:col-span-3">
             <label className="block font-semibold text-slate-600 mb-1">Full Address</label>
             <input
@@ -351,6 +386,28 @@ export const BusinessDetailEditPage: React.FC = () => {
               onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, full_address: e.target.value } })}
               className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
             />
+          </div>
+
+          <div className="md:col-span-3">
+            <label className="block font-semibold text-slate-600 mb-1">Google Map Location URL</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={bizForm.address?.google_map_location || ''}
+                onChange={(e) => setBizForm({ ...bizForm, address: { ...bizForm.address, google_map_location: e.target.value } })}
+                className="flex-1 px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+              />
+              {bizForm.address?.google_map_location && (
+                <a
+                  href={bizForm.address.google_map_location}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-2 bg-blue-50 text-primary rounded-xl font-semibold flex items-center gap-1"
+                >
+                  <MapPin className="w-3.5 h-3.5" /> Open Map
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="md:col-span-3">
@@ -364,20 +421,70 @@ export const BusinessDetailEditPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Granite / Gallery Colors */}
+        {business.granite_colors?.length > 0 && (
+          <div className="pt-3 border-t border-surface-border">
+            <h3 className="text-xs font-bold text-slate-700 mb-2">
+              Granite / Stone Gallery Colors ({business.granite_colors.length})
+            </h3>
+            <div className="flex flex-wrap gap-3">
+              {business.granite_colors.map((c: any, i: number) => (
+                <div key={c._id || i} className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                  {c.image && (
+                    <img src={c.image} alt={c.name} className="w-8 h-8 rounded-lg object-cover border border-slate-200" />
+                  )}
+                  <span className="font-semibold text-slate-800">{c.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Machines Name & Qty */}
+        {bizForm.machines?.length > 0 && (
+          <div className="pt-3 border-t border-surface-border">
+            <h3 className="text-xs font-bold text-slate-700 mb-2">Machines & Equipment ({bizForm.machines.length})</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {bizForm.machines.map((m: any, i: number) => (
+                <div key={i} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs flex items-center justify-between">
+                  <span className="font-semibold text-slate-800">{m.name || m.machine_name || 'Machine'}</span>
+                  <span className="px-2 py-0.5 bg-white border border-slate-200 rounded-lg font-bold text-primary">
+                    Qty: {m.quantity || m.qty || 1}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Owners */}
-        {business.owners?.length > 0 && (
-          <div className="pt-2 border-t border-surface-border">
-            <h3 className="text-xs font-bold text-slate-700 mb-2">Owners / Contacts ({business.owners.length})</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {business.owners.map((o: any, i: number) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-slate-800">{o.name || 'Owner'}</p>
+        {(bizForm.owners?.length > 0 || business.owners?.length > 0) && (
+          <div className="pt-3 border-t border-surface-border">
+            <h3 className="text-xs font-bold text-slate-700 mb-2">Owners / Contacts ({(bizForm.owners || business.owners).length})</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {(bizForm.owners || business.owners).map((o: any, i: number) => (
+                <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-start gap-3">
+                  {o.photo ? (
+                    <img src={o.photo} alt={o.name} className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-slate-200 flex items-center justify-center font-bold text-slate-500 shrink-0">
+                      {(o.name || 'O')[0]}
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-1">
+                    <div className="flex items-center justify-between">
+                      <p className="font-bold text-slate-800">{o.name || 'Owner'}</p>
+                      {o.is_primary && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-50 text-primary rounded-full">Primary</span>
+                      )}
+                    </div>
                     <p className="text-slate-500">{o.designation || 'Director'}</p>
-                  </div>
-                  <div className="text-right text-slate-600">
-                    <p className="flex items-center justify-end gap-1"><Phone className="w-3 h-3" /> {o.phone || 'N/A'}</p>
-                    <p className="text-[10px] text-slate-400">WA: {o.whatsapp || 'N/A'}</p>
+                    <div className="grid grid-cols-2 gap-1 pt-1 text-[11px] text-slate-600">
+                      <p className="flex items-center gap-1"><Phone className="w-3 h-3" /> {o.phone || 'N/A'}</p>
+                      <p>WA: {o.whatsapp || 'N/A'}</p>
+                      <p>DOB: {o.birth_date || '—'}</p>
+                      <p>Anniv: {o.anniversary_date || '—'}</p>
+                    </div>
                   </div>
                 </div>
               ))}
