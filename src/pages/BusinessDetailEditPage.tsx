@@ -29,6 +29,7 @@ export const BusinessDetailEditPage: React.FC = () => {
   const [business, setBusiness] = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
+  const [allColors, setAllColors] = useState<any[]>([]);
 
   // Business edit form
   const [bizForm, setBizForm] = useState<any>({});
@@ -42,7 +43,12 @@ export const BusinessDetailEditPage: React.FC = () => {
     if (!id) return;
     setLoading(true);
     try {
-      const data = await superAdminService.getBusinessFullDetail(id);
+      const [data, colorsRes] = await Promise.all([
+        superAdminService.getBusinessFullDetail(id),
+        superAdminService.getGalleryColors().catch(() => [])
+      ]);
+      const colorList = Array.isArray(colorsRes) ? colorsRes : colorsRes?.data || [];
+      setAllColors(colorList);
       setBusiness(data.business);
       setProducts(data.products || []);
       setServices(data.services || []);
@@ -64,6 +70,7 @@ export const BusinessDetailEditPage: React.FC = () => {
         working_times: data.business.working_times || data.business.factory_timings || '',
         premises_status: data.business.premises_status || '',
         machines: Array.isArray(data.business.machines) ? data.business.machines : [],
+        granite_colors: (data.business.granite_colors || []).map((c: any) => c._id || c),
         owners: Array.isArray(data.business.owners) ? data.business.owners : [],
         company_details: data.business.company_details || data.business.about_business || '',
         address: {
@@ -421,12 +428,46 @@ export const BusinessDetailEditPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Granite / Gallery Colors */}
-        {business.granite_colors?.length > 0 && (
-          <div className="pt-3 border-t border-surface-border">
-            <h3 className="text-xs font-bold text-slate-700 mb-2">
-              Granite / Stone Gallery Colors ({business.granite_colors.length})
-            </h3>
+        {/* Granite / Gallery Colors (Editable by Admin) */}
+        <div className="pt-3 border-t border-surface-border">
+          <h3 className="text-xs font-bold text-slate-700 mb-2">
+            Granite / Stone Gallery Colors ({(bizForm.granite_colors || []).length} selected)
+          </h3>
+          {allColors.length > 0 ? (
+            <div className="flex flex-wrap gap-2.5">
+              {allColors.map((c: any) => {
+                const selected = (bizForm.granite_colors || []).includes(c._id);
+                return (
+                  <button
+                    key={c._id}
+                    type="button"
+                    onClick={() => {
+                      setBizForm((prev: any) => {
+                        const current = prev.granite_colors || [];
+                        return {
+                          ...prev,
+                          granite_colors: selected
+                            ? current.filter((id: string) => id !== c._id)
+                            : [...current, c._id]
+                        };
+                      });
+                    }}
+                    className={`flex items-center gap-2 p-2 rounded-xl text-xs border transition-all ${
+                      selected
+                        ? 'bg-blue-50 border-primary text-primary font-bold shadow-xs'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {c.image && (
+                      <img src={c.image} alt={c.name} className="w-7 h-7 rounded-lg object-cover border border-slate-200" />
+                    )}
+                    <span>{c.name}</span>
+                    {selected && <CheckCircle2 className="w-3.5 h-3.5 text-primary" />}
+                  </button>
+                );
+              })}
+            </div>
+          ) : business.granite_colors?.length > 0 ? (
             <div className="flex flex-wrap gap-3">
               {business.granite_colors.map((c: any, i: number) => (
                 <div key={c._id || i} className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
@@ -437,8 +478,10 @@ export const BusinessDetailEditPage: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <p className="text-xs text-slate-400">No gallery colors available.</p>
+          )}
+        </div>
 
         {/* Machines Name & Qty */}
         {bizForm.machines?.length > 0 && (
