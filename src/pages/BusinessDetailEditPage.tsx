@@ -39,6 +39,11 @@ export const BusinessDetailEditPage: React.FC = () => {
   const [prodForm, setProdForm] = useState<any>({});
   const [savingProd, setSavingProd] = useState(false);
 
+  // Owner edit modal state
+  const [editingOwnerIdx, setEditingOwnerIdx] = useState<number | null>(null);
+  const [ownerForm, setOwnerForm] = useState<any>({});
+  const [savingOwner, setSavingOwner] = useState(false);
+
   const fetchDetail = async () => {
     if (!id) return;
     setLoading(true);
@@ -92,6 +97,44 @@ export const BusinessDetailEditPage: React.FC = () => {
   useEffect(() => {
     fetchDetail();
   }, [id]);
+
+  const openEditOwner = (idx: number, o: any) => {
+    setEditingOwnerIdx(idx);
+    setOwnerForm({
+      name: o.name || '',
+      designation: o.designation || '',
+      phone: o.phone || '',
+      whatsapp: o.whatsapp || '',
+      birth_date: o.birth_date || '',
+      anniversary_date: o.anniversary_date || '',
+      photo: o.photo || '',
+      is_primary: Boolean(o.is_primary)
+    });
+  };
+
+  const handleSaveOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingOwnerIdx === null || !business?._id) return;
+    setSavingOwner(true);
+    try {
+      const currentOwners = [...(bizForm.owners || business.owners || [])];
+      if (ownerForm.is_primary) {
+        currentOwners.forEach((item: any, idx: number) => {
+          if (idx !== editingOwnerIdx) item.is_primary = false;
+        });
+      }
+      currentOwners[editingOwnerIdx] = { ...currentOwners[editingOwnerIdx], ...ownerForm };
+      const updated = await superAdminService.updateBusinessFullDetail(business._id, { owners: currentOwners });
+      setBusiness(updated);
+      setBizForm((prev: any) => ({ ...prev, owners: updated.owners || currentOwners }));
+      setEditingOwnerIdx(null);
+      toast.success('Owner details updated successfully');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update owner');
+    } finally {
+      setSavingOwner(false);
+    }
+  };
 
   const handleSaveBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -517,11 +560,21 @@ export const BusinessDetailEditPage: React.FC = () => {
                     </div>
                   )}
                   <div className="flex-1 space-y-1">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <p className="font-bold text-slate-800">{o.name || 'Owner'}</p>
-                      {o.is_primary && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-50 text-primary rounded-full">Primary</span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {o.is_primary && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 bg-blue-50 text-primary rounded-full">Primary</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEditOwner(i, o)}
+                          className="p-1 text-slate-500 hover:text-primary hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition"
+                          title="Edit Owner"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                     <p className="text-slate-500">{o.designation || 'Director'}</p>
                     <div className="grid grid-cols-2 gap-1 pt-1 text-[11px] text-slate-600">
@@ -590,6 +643,109 @@ export const BusinessDetailEditPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Edit Owner Modal */}
+      {editingOwnerIdx !== null && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveOwner}
+            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-surface-border pb-3">
+              <h3 className="text-sm font-bold text-text-primary">Edit Owner Details</h3>
+              <button type="button" onClick={() => setEditingOwnerIdx(null)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Full Name</label>
+                <input
+                  type="text"
+                  value={ownerForm.name}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Designation</label>
+                <input
+                  type="text"
+                  value={ownerForm.designation}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, designation: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Phone Number</label>
+                <input
+                  type="text"
+                  value={ownerForm.phone}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">WhatsApp Number</label>
+                <input
+                  type="text"
+                  value={ownerForm.whatsapp}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, whatsapp: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Birth Date (DD/MM/YYYY)</label>
+                <input
+                  type="text"
+                  placeholder="DD/MM/YYYY"
+                  value={ownerForm.birth_date}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, birth_date: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Anniversary Date (DD/MM/YYYY)</label>
+                <input
+                  type="text"
+                  placeholder="DD/MM/YYYY"
+                  value={ownerForm.anniversary_date}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, anniversary_date: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div className="sm:col-span-2 flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="owner_is_primary"
+                  checked={ownerForm.is_primary}
+                  onChange={(e) => setOwnerForm({ ...ownerForm, is_primary: e.target.checked })}
+                  className="rounded border-slate-300"
+                />
+                <label htmlFor="owner_is_primary" className="font-semibold text-slate-700">Primary Owner</label>
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-2 pt-3 border-t border-surface-border">
+              <button
+                type="button"
+                onClick={() => setEditingOwnerIdx(null)}
+                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingOwner}
+                className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-700 disabled:opacity-50"
+              >
+                {savingOwner ? 'Saving...' : 'Save Owner'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Edit Product & Images Modal */}
       {editingProduct && (
