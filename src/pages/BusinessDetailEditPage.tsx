@@ -428,7 +428,8 @@ export const BusinessDetailEditPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Granite / Gallery Colors (Editable by Admin) */}
+        {/* Granite / Gallery Colors (Only for stone business types that have color selection) */}
+        {(['mining', 'manufacturer', 'showroom', 'trader'].includes(business.business_type) || (business.granite_colors?.length > 0)) && (
         <div className="pt-3 border-t border-surface-border">
           <h3 className="text-xs font-bold text-slate-700 mb-2">
             Granite / Stone Gallery Colors ({(bizForm.granite_colors || []).length} selected)
@@ -482,6 +483,7 @@ export const BusinessDetailEditPage: React.FC = () => {
             <p className="text-xs text-slate-400">No gallery colors available.</p>
           )}
         </div>
+        )}
 
         {/* Machines Name & Qty */}
         {bizForm.machines?.length > 0 && (
