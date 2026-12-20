@@ -44,6 +44,14 @@ export const BusinessDetailEditPage: React.FC = () => {
   const [ownerForm, setOwnerForm] = useState<any>({});
   const [savingOwner, setSavingOwner] = useState(false);
 
+  // Color search & Machine CRUD state
+  const [colorSearch, setColorSearch] = useState('');
+  const [newMachineName, setNewMachineName] = useState('');
+  const [newMachineQty, setNewMachineQty] = useState(1);
+  const [editingMachineIdx, setEditingMachineIdx] = useState<number | null>(null);
+  const [editMachineName, setEditMachineName] = useState('');
+  const [editMachineQty, setEditMachineQty] = useState(1);
+
   const fetchDetail = async () => {
     if (!id) return;
     setLoading(true);
@@ -76,6 +84,9 @@ export const BusinessDetailEditPage: React.FC = () => {
         premises_status: data.business.premises_status || '',
         machines: Array.isArray(data.business.machines) ? data.business.machines : [],
         granite_colors: (data.business.granite_colors || []).map((c: any) => c._id || c),
+        logo: data.business.logo || '',
+        cover_image: data.business.cover_image || '',
+        gallery_photos: Array.isArray(data.business.gallery_photos) ? data.business.gallery_photos : [],
         owners: Array.isArray(data.business.owners) ? data.business.owners : [],
         company_details: data.business.company_details || data.business.about_business || '',
         address: {
@@ -473,13 +484,24 @@ export const BusinessDetailEditPage: React.FC = () => {
 
         {/* Granite / Gallery Colors (Only for stone business types that have color selection) */}
         {(['mining', 'manufacturer', 'showroom', 'trader'].includes(business.business_type) || (business.granite_colors?.length > 0)) && (
-        <div className="pt-3 border-t border-surface-border">
-          <h3 className="text-xs font-bold text-slate-700 mb-2">
-            Granite / Stone Gallery Colors ({(bizForm.granite_colors || []).length} selected)
-          </h3>
+        <div className="pt-3 border-t border-surface-border space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 className="text-xs font-bold text-slate-700">
+              Granite / Stone Gallery Colors ({(bizForm.granite_colors || []).length} selected)
+            </h3>
+            <input
+              type="text"
+              placeholder="Search colors in real time..."
+              value={colorSearch}
+              onChange={(e) => setColorSearch(e.target.value)}
+              className="px-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-primary w-full sm:w-64"
+            />
+          </div>
           {allColors.length > 0 ? (
             <div className="flex flex-wrap gap-2.5">
-              {allColors.map((c: any) => {
+              {allColors
+                .filter((c: any) => !colorSearch || (c.name || '').toLowerCase().includes(colorSearch.toLowerCase()))
+                .map((c: any) => {
                 const selected = (bizForm.granite_colors || []).includes(c._id);
                 return (
                   <button
@@ -528,22 +550,277 @@ export const BusinessDetailEditPage: React.FC = () => {
         </div>
         )}
 
-        {/* Machines Name & Qty */}
-        {bizForm.machines?.length > 0 && (
-          <div className="pt-3 border-t border-surface-border">
-            <h3 className="text-xs font-bold text-slate-700 mb-2">Machines & Equipment ({bizForm.machines.length})</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {bizForm.machines.map((m: any, i: number) => (
-                <div key={i} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">{m.name || m.machine_name || 'Machine'}</span>
-                  <span className="px-2 py-0.5 bg-white border border-slate-200 rounded-lg font-bold text-primary">
-                    Qty: {m.quantity || m.qty || 1}
-                  </span>
+        {/* Machines & Equipment (Add / Edit / Delete) */}
+        <div className="pt-3 border-t border-surface-border space-y-3">
+          <h3 className="text-xs font-bold text-slate-700">Machines & Equipment ({(bizForm.machines || []).length})</h3>
+          <div className="flex flex-wrap gap-2 items-center">
+            <input
+              type="text"
+              placeholder="Machine name (e.g. Gangsaw, Multicutter)"
+              value={newMachineName}
+              onChange={(e) => setNewMachineName(e.target.value)}
+              className="flex-1 min-w-[180px] px-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+            />
+            <input
+              type="number"
+              min={1}
+              value={newMachineQty}
+              onChange={(e) => setNewMachineQty(Math.max(1, Number(e.target.value) || 1))}
+              className="w-20 px-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+              placeholder="Qty"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!newMachineName.trim()) return;
+                setBizForm((prev: any) => ({
+                  ...prev,
+                  machines: [...(prev.machines || []), { name: newMachineName.trim(), quantity: newMachineQty }]
+                }));
+                setNewMachineName('');
+                setNewMachineQty(1);
+              }}
+              className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold"
+            >
+              + Add Machine
+            </button>
+          </div>
+
+          {(bizForm.machines || []).length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {(bizForm.machines || []).map((m: any, i: number) => (
+                <div key={i} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs flex items-center justify-between gap-2">
+                  {editingMachineIdx === i ? (
+                    <div className="flex items-center gap-1.5 flex-1">
+                      <input
+                        type="text"
+                        value={editMachineName}
+                        onChange={(e) => setEditMachineName(e.target.value)}
+                        className="flex-1 px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        value={editMachineQty}
+                        onChange={(e) => setEditMachineQty(Math.max(1, Number(e.target.value) || 1))}
+                        className="w-14 px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBizForm((prev: any) => {
+                            const updated = [...(prev.machines || [])];
+                            updated[i] = { ...updated[i], name: editMachineName.trim() || 'Machine', quantity: editMachineQty };
+                            return { ...prev, machines: updated };
+                          });
+                          setEditingMachineIdx(null);
+                        }}
+                        className="px-2 py-1 bg-primary text-white rounded-lg text-[11px] font-semibold"
+                      >
+                        Done
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-slate-800 truncate">{m.name || m.machine_name || 'Machine'}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="px-2 py-0.5 bg-white border border-slate-200 rounded-lg font-bold text-primary">
+                          Qty: {m.quantity || m.qty || 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMachineIdx(i);
+                            setEditMachineName(m.name || m.machine_name || '');
+                            setEditMachineQty(m.quantity || m.qty || 1);
+                          }}
+                          className="p-1 text-slate-500 hover:text-primary rounded-lg"
+                          title="Edit machine"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBizForm((prev: any) => ({
+                              ...prev,
+                              machines: (prev.machines || []).filter((_: any, idx: number) => idx !== i)
+                            }));
+                          }}
+                          className="p-1 text-red-500 hover:text-red-700 rounded-lg"
+                          title="Delete machine"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
+          )}
+        </div>
+
+        {/* Profile Photo (Logo), Cover Image & Gallery Pictures */}
+        <div className="pt-3 border-t border-surface-border space-y-4">
+          <h3 className="text-xs font-bold text-slate-700">Profile Photo, Cover Image & Gallery Pictures</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Profile Logo */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-700">Profile / Logo Image</span>
+                <div className="flex items-center gap-2">
+                  <label className="cursor-pointer px-2.5 py-1 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg text-[11px] font-semibold flex items-center gap-1">
+                    <Upload className="w-3 h-3" /> Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setBizForm((prev: any) => ({ ...prev, logo: reader.result }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {bizForm.logo && (
+                    <button
+                      type="button"
+                      onClick={() => setBizForm((prev: any) => ({ ...prev, logo: '' }))}
+                      className="p-1 text-red-500 hover:text-red-700"
+                      title="Remove logo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="h-28 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                {bizForm.logo ? (
+                  <img src={bizForm.logo} alt="Profile Logo" className="h-full w-full object-contain" />
+                ) : (
+                  <span className="text-[11px] text-slate-400">No profile photo uploaded</span>
+                )}
+              </div>
+            </div>
+
+            {/* Cover Image */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-700">Cover Image</span>
+                <div className="flex items-center gap-2">
+                  <label className="cursor-pointer px-2.5 py-1 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg text-[11px] font-semibold flex items-center gap-1">
+                    <Upload className="w-3 h-3" /> Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setBizForm((prev: any) => ({ ...prev, cover_image: reader.result }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {bizForm.cover_image && (
+                    <button
+                      type="button"
+                      onClick={() => setBizForm((prev: any) => ({ ...prev, cover_image: '' }))}
+                      className="p-1 text-red-500 hover:text-red-700"
+                      title="Remove cover image"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="h-28 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                {bizForm.cover_image ? (
+                  <img src={bizForm.cover_image} alt="Cover" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="text-[11px] text-slate-400">No cover image uploaded</span>
+                )}
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Gallery Pictures */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700">
+                Gallery Pictures ({(bizForm.gallery_photos || []).length})
+              </span>
+              <label className="cursor-pointer px-3 py-1.5 bg-blue-50 text-primary hover:bg-blue-100 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Gallery Pictures</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    files.forEach((file) => {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === 'string') {
+                          setBizForm((prev: any) => ({
+                            ...prev,
+                            gallery_photos: [...(prev.gallery_photos || []), { url: reader.result }]
+                          }));
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    });
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            {(bizForm.gallery_photos || []).length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                {(bizForm.gallery_photos || []).map((g: any, idx: number) => {
+                  const url = typeof g === 'string' ? g : g?.url;
+                  if (!url) return null;
+                  return (
+                    <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 h-24 bg-slate-100">
+                      <img src={url} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBizForm((prev: any) => ({
+                            ...prev,
+                            gallery_photos: (prev.gallery_photos || []).filter((_: any, i: number) => i !== idx)
+                          }))
+                        }
+                        className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-lg opacity-90 hover:opacity-100"
+                        title="Delete gallery photo"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">No gallery pictures uploaded yet.</p>
+            )}
+          </div>
+        </div>
 
         {/* Owners */}
         {(bizForm.owners?.length > 0 || business.owners?.length > 0) && (
