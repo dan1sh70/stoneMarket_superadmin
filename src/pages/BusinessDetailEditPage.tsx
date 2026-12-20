@@ -269,21 +269,179 @@ export const BusinessDetailEditPage: React.FC = () => {
       </div>
 
       {/* Business Information Edit Form */}
-      <form onSubmit={handleSaveBusiness} className="bg-white rounded-2xl border border-surface-border p-6 shadow-card space-y-5">
-        <div className="flex items-center justify-between border-b border-surface-border pb-3">
-          <h2 className="text-sm font-bold text-text-primary flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-primary" />
-            <span>Complete Business Information</span>
-          </h2>
-          <button
-            type="submit"
-            disabled={savingBiz}
-            className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition flex items-center space-x-1.5 disabled:opacity-50"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>{savingBiz ? 'Saving...' : 'Save Business Info'}</span>
-          </button>
+      <form onSubmit={handleSaveBusiness} className="bg-white rounded-2xl border border-surface-border overflow-hidden shadow-card">
+        {/* Top Cover Image Banner + Overlapping Profile Logo */}
+        <div className="relative">
+          <div className="h-48 sm:h-56 w-full bg-slate-100 relative overflow-hidden border-b border-surface-border">
+            {bizForm.cover_image ? (
+              <img src={bizForm.cover_image} alt="Cover" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 space-y-1">
+                <ImageIcon className="w-8 h-8" />
+                <span className="text-xs font-medium">No cover image uploaded</span>
+              </div>
+            )}
+            <div className="absolute top-3 right-3 flex items-center gap-2">
+              <label className="cursor-pointer px-3 py-1.5 bg-white/95 hover:bg-white text-slate-800 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 border border-slate-200">
+                <Upload className="w-3.5 h-3.5 text-primary" />
+                <span>{bizForm.cover_image ? 'Change Cover' : 'Upload Cover'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setBizForm((prev: any) => ({ ...prev, cover_image: reader.result }));
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {bizForm.cover_image && (
+                <button
+                  type="button"
+                  onClick={() => setBizForm((prev: any) => ({ ...prev, cover_image: '' }))}
+                  className="p-1.5 bg-red-600/95 hover:bg-red-600 text-white rounded-xl shadow-sm"
+                  title="Remove cover image"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Profile Logo + Save Header */}
+          <div className="px-6 pb-4 pt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-surface-border bg-white">
+            <div className="flex items-end gap-4 -mt-12 sm:-mt-14 relative z-10">
+              <div className="w-24 h-24 rounded-2xl border-4 border-white shadow-md bg-white overflow-hidden flex items-center justify-center shrink-0">
+                {bizForm.logo ? (
+                  <img src={bizForm.logo} alt="Profile Logo" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-2xl font-bold text-slate-400">
+                    {(bizForm.company_name || 'B')[0]}
+                  </span>
+                )}
+              </div>
+              <div className="pb-1 space-y-1.5">
+                <h2 className="text-sm font-bold text-text-primary flex items-center space-x-2">
+                  <Building2 className="w-4 h-4 text-primary" />
+                  <span>Complete Business Information</span>
+                </h2>
+                <div className="flex items-center gap-2">
+                  <label className="cursor-pointer px-2.5 py-1 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg text-[11px] font-semibold flex items-center gap-1">
+                    <Upload className="w-3 h-3" />
+                    <span>{bizForm.logo ? 'Change Logo' : 'Upload Logo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setBizForm((prev: any) => ({ ...prev, logo: reader.result }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {bizForm.logo && (
+                    <button
+                      type="button"
+                      onClick={() => setBizForm((prev: any) => ({ ...prev, logo: '' }))}
+                      className="px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-lg flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" /> Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingBiz}
+              className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition flex items-center justify-center space-x-1.5 disabled:opacity-50 shrink-0"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{savingBiz ? 'Saving...' : 'Save Business Info'}</span>
+            </button>
+          </div>
         </div>
+
+        <div className="p-6 space-y-5">
+          {/* Uniform Gallery Pictures Strip at Top */}
+          <div className="space-y-2.5 pb-4 border-b border-surface-border">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-700">
+                Gallery Pictures ({(bizForm.gallery_photos || []).length})
+              </h3>
+              <label className="cursor-pointer px-3 py-1.5 bg-blue-50 text-primary hover:bg-blue-100 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Gallery Pictures</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    files.forEach((file) => {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === 'string') {
+                          setBizForm((prev: any) => ({
+                            ...prev,
+                            gallery_photos: [...(prev.gallery_photos || []), { url: reader.result }]
+                          }));
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    });
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            {(bizForm.gallery_photos || []).length > 0 ? (
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
+                {(bizForm.gallery_photos || []).map((g: any, idx: number) => {
+                  const url = typeof g === 'string' ? g : g?.url;
+                  if (!url) return null;
+                  return (
+                    <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group">
+                      <img src={url} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBizForm((prev: any) => ({
+                            ...prev,
+                            gallery_photos: (prev.gallery_photos || []).filter((_: any, i: number) => i !== idx)
+                          }))
+                        }
+                        className="absolute top-1.5 right-1.5 p-1 bg-red-600 text-white rounded-lg opacity-90 hover:opacity-100 shadow-xs"
+                        title="Delete gallery photo"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">No gallery pictures uploaded yet.</p>
+            )}
+          </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
@@ -661,167 +819,6 @@ export const BusinessDetailEditPage: React.FC = () => {
           )}
         </div>
 
-        {/* Profile Photo (Logo), Cover Image & Gallery Pictures */}
-        <div className="pt-3 border-t border-surface-border space-y-4">
-          <h3 className="text-xs font-bold text-slate-700">Profile Photo, Cover Image & Gallery Pictures</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Profile Logo */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">Profile / Logo Image</span>
-                <div className="flex items-center gap-2">
-                  <label className="cursor-pointer px-2.5 py-1 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg text-[11px] font-semibold flex items-center gap-1">
-                    <Upload className="w-3 h-3" /> Upload
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            setBizForm((prev: any) => ({ ...prev, logo: reader.result }));
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                  {bizForm.logo && (
-                    <button
-                      type="button"
-                      onClick={() => setBizForm((prev: any) => ({ ...prev, logo: '' }))}
-                      className="p-1 text-red-500 hover:text-red-700"
-                      title="Remove logo"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="h-28 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                {bizForm.logo ? (
-                  <img src={bizForm.logo} alt="Profile Logo" className="h-full w-full object-contain" />
-                ) : (
-                  <span className="text-[11px] text-slate-400">No profile photo uploaded</span>
-                )}
-              </div>
-            </div>
-
-            {/* Cover Image */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">Cover Image</span>
-                <div className="flex items-center gap-2">
-                  <label className="cursor-pointer px-2.5 py-1 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg text-[11px] font-semibold flex items-center gap-1">
-                    <Upload className="w-3 h-3" /> Upload
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            setBizForm((prev: any) => ({ ...prev, cover_image: reader.result }));
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                  {bizForm.cover_image && (
-                    <button
-                      type="button"
-                      onClick={() => setBizForm((prev: any) => ({ ...prev, cover_image: '' }))}
-                      className="p-1 text-red-500 hover:text-red-700"
-                      title="Remove cover image"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="h-28 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
-                {bizForm.cover_image ? (
-                  <img src={bizForm.cover_image} alt="Cover" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="text-[11px] text-slate-400">No cover image uploaded</span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Gallery Pictures */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">
-                Gallery Pictures ({(bizForm.gallery_photos || []).length})
-              </span>
-              <label className="cursor-pointer px-3 py-1.5 bg-blue-50 text-primary hover:bg-blue-100 rounded-xl text-xs font-semibold flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5" />
-                <span>Upload Gallery Pictures</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    const files = Array.from(e.target.files || []);
-                    files.forEach((file) => {
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        if (typeof reader.result === 'string') {
-                          setBizForm((prev: any) => ({
-                            ...prev,
-                            gallery_photos: [...(prev.gallery_photos || []), { url: reader.result }]
-                          }));
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    });
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-            </div>
-            {(bizForm.gallery_photos || []).length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-                {(bizForm.gallery_photos || []).map((g: any, idx: number) => {
-                  const url = typeof g === 'string' ? g : g?.url;
-                  if (!url) return null;
-                  return (
-                    <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 h-24 bg-slate-100">
-                      <img src={url} alt="" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setBizForm((prev: any) => ({
-                            ...prev,
-                            gallery_photos: (prev.gallery_photos || []).filter((_: any, i: number) => i !== idx)
-                          }))
-                        }
-                        className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-lg opacity-90 hover:opacity-100"
-                        title="Delete gallery photo"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400">No gallery pictures uploaded yet.</p>
-            )}
-          </div>
-        </div>
-
         {/* Owners */}
         {(bizForm.owners?.length > 0 || business.owners?.length > 0) && (
           <div className="pt-3 border-t border-surface-border">
@@ -866,6 +863,7 @@ export const BusinessDetailEditPage: React.FC = () => {
             </div>
           </div>
         )}
+        </div>
       </form>
 
       {/* Product Catalog Section */}
