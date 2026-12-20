@@ -63,6 +63,7 @@ export const BusinessManagementPage: React.FC = () => {
   };
 
   const filtered = businesses.filter((b) => {
+    if (b.business_type === 'customer' || b.businessType === 'customer') return false;
     if (!search) return true;
     const term = search.toLowerCase();
     const name = b.company_name || b.businessName || '';
@@ -171,19 +172,18 @@ export const BusinessManagementPage: React.FC = () => {
                 <th className="py-3 px-4">Location</th>
                 <th className="py-3 px-4">GST Number</th>
                 <th className="py-3 px-4">Verification</th>
-                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="p-0">
+                  <td colSpan={5} className="p-0">
                     <PageSkeleton variant="table" rows={6} />
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                  <td colSpan={5} className="py-8 text-center text-slate-400">
                     No registered businesses found.
                   </td>
                 </tr>
@@ -239,18 +239,6 @@ export const BusinessManagementPage: React.FC = () => {
                             </>
                           )}
                         </span>
-                      </td>
-                      <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleVerifyToggle(b._id, isVerified)}
-                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors ${
-                            isVerified
-                              ? 'text-amber-600 hover:bg-amber-50'
-                              : 'text-emerald-600 hover:bg-emerald-50'
-                          }`}
-                        >
-                          {isVerified ? 'Revoke Verification' : 'Verify Now'}
-                        </button>
                       </td>
                     </tr>
                   );

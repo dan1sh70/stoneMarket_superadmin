@@ -35,11 +35,12 @@ export const UserManagementPage: React.FC = () => {
     setIsLoading(true);
     try {
       const data = await superAdminService.getUsers({
-        role: roleFilter || undefined,
+        role: 'customer',
         status: statusFilter || undefined,
         search: search || undefined,
       });
-      setUsers(Array.isArray(data) ? data : data.data || []);
+      const list = Array.isArray(data) ? data : data.data || [];
+      setUsers(list.filter((u: any) => !u.role || u.role === 'customer'));
     } catch (err) {
       console.error('Failed to load users', err);
     } finally {
@@ -122,25 +123,6 @@ export const UserManagementPage: React.FC = () => {
 
         <div className="flex items-center space-x-3 w-full sm:w-auto">
           <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="text-xs bg-slate-50 border border-surface-border rounded-lg px-3 py-1.5 text-slate-700"
-          >
-            <option value="">All Roles</option>
-            <option value="admin">Admin</option>
-            <option value="manufacturer">Stone Manufacturer</option>
-            <option value="mining">Quarry & Mining</option>
-            <option value="showroom">Showroom</option>
-            <option value="trader">Stone Trader</option>
-            <option value="buyer">Stone Buyer</option>
-            <option value="machine_manufacturer">Machine Manufacturer</option>
-            <option value="hydro_crane">Hydro Crane Service</option>
-            <option value="diamond_blades">Blades & Segments</option>
-            <option value="powder_supplier">Mineral & Powder</option>
-            <option value="customer">Customer</option>
-          </select>
-
-          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="text-xs bg-slate-50 border border-surface-border rounded-lg px-3 py-1.5 text-slate-700"
@@ -164,20 +146,19 @@ export const UserManagementPage: React.FC = () => {
                 <th className="py-3 px-4">Platform Role</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Joined Date</th>
-                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="p-0">
+                  <td colSpan={5} className="p-0">
                     <PageSkeleton variant="table" rows={6} />
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No matching users found.
+                  <td colSpan={5} className="py-8 text-center text-slate-400">
+                    No matching customers found.
                   </td>
                 </tr>
               ) : (
@@ -224,18 +205,6 @@ export const UserManagementPage: React.FC = () => {
                         month: 'short',
                         year: 'numeric',
                       })}
-                    </td>
-                    <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => handleStatusToggle(u._id, u.status || 'active')}
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors ${
-                          u.status === 'active'
-                            ? 'text-red-600 hover:bg-red-50'
-                            : 'text-emerald-600 hover:bg-emerald-50'
-                        }`}
-                      >
-                        {u.status === 'active' ? 'Suspend' : 'Activate'}
-                      </button>
                     </td>
                   </tr>
                 ))
