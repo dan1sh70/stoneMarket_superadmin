@@ -37,7 +37,6 @@ export const LocationManagementPage: React.FC = () => {
   const [editingDistrictId, setEditingDistrictId] = useState<string | null>(null);
   const [targetStateId, setTargetStateId] = useState<string | null>(null);
   const [districtName, setDistrictName] = useState('');
-  const [districtAreaName, setDistrictAreaName] = useState('');
   const [districtPincode, setDistrictPincode] = useState('');
   const [districtImage, setDistrictImage] = useState('');
   const [districtPreviewImage, setDistrictPreviewImage] = useState<string | null>(null);
@@ -165,7 +164,6 @@ export const LocationManagementPage: React.FC = () => {
     setTargetStateId(stateId);
     setEditingDistrictId(null);
     setDistrictName('');
-    setDistrictAreaName('');
     setDistrictPincode('');
     setDistrictImage('');
     setDistrictPreviewImage(null);
@@ -176,8 +174,7 @@ export const LocationManagementPage: React.FC = () => {
     setTargetStateId(stateId);
     setEditingDistrictId(d._id);
     setDistrictName(d.name || '');
-    setDistrictAreaName(d.areas?.[0]?.name || '');
-    setDistrictPincode(d.areas?.[0]?.pincode || '');
+    setDistrictPincode('');
     setDistrictImage(d.image || '');
     setDistrictPreviewImage(d.image || null);
     setShowDistrictModal(true);
@@ -202,7 +199,6 @@ export const LocationManagementPage: React.FC = () => {
       } else {
         await superAdminService.addDistrictToState(targetStateId, {
           districtName: districtName.trim(),
-          areaName: districtAreaName.trim() || undefined,
           pincode: districtPincode.trim() || undefined,
           image: districtImage
         });
@@ -395,7 +391,7 @@ export const LocationManagementPage: React.FC = () => {
                   {isExpanded && (
                     <div className="p-5 border-t border-surface-border bg-slate-50/50">
                       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                        Registered Districts & Production Areas
+                        Registered Districts
                       </h4>
                       {districtCount === 0 ? (
                         <p className="text-xs text-slate-400">No districts added yet for {st.name}.</p>
@@ -421,22 +417,9 @@ export const LocationManagementPage: React.FC = () => {
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center justify-between">
                                       <span className="font-bold text-xs text-text-primary truncate">{d.name}</span>
-                                      <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium ml-1">
-                                        {d.areas?.length || 0} Areas
-                                      </span>
                                     </div>
                                   </div>
                                 </div>
-
-                                {d.areas && d.areas.length > 0 && (
-                                  <div className="mt-2 text-[11px] text-slate-500 space-y-0.5 pl-1">
-                                    {d.areas.map((a: any, idx: number) => (
-                                      <p key={idx} className="truncate">
-                                        • {a.name} {a.pincode ? `(${a.pincode})` : ''}
-                                      </p>
-                                    ))}
-                                  </div>
-                                )}
                               </div>
 
                               <div className="flex items-center justify-end space-x-1 pt-2 mt-2 border-t border-surface-border">
@@ -567,7 +550,7 @@ export const LocationManagementPage: React.FC = () => {
               {editingDistrictId ? 'Edit District' : 'Add District / Mining Hub'}
             </h3>
             <p className="text-xs text-text-secondary mb-4">
-              Attach district name, cluster area, pincode, and district image
+              Attach district name, pincode, and district image
             </p>
 
             <form onSubmit={handleSaveDistrict} className="space-y-4">
@@ -586,29 +569,16 @@ export const LocationManagementPage: React.FC = () => {
               </div>
 
               {!editingDistrictId && (
-                <>
-                  <div>
-                    <label className="block text-xs font-semibold text-text-primary mb-1">Primary Area / Cluster</label>
-                    <input
-                      type="text"
-                      value={districtAreaName}
-                      onChange={(e) => setDistrictAreaName(e.target.value)}
-                      placeholder="e.g. Marble Mandi"
-                      className="w-full text-xs bg-slate-50 border border-surface-border rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-text-primary mb-1">Pincode</label>
-                    <input
-                      type="text"
-                      value={districtPincode}
-                      onChange={(e) => setDistrictPincode(e.target.value)}
-                      placeholder="e.g. 305801"
-                      className="w-full text-xs bg-slate-50 border border-surface-border rounded-xl px-3 py-2 font-mono focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                  </div>
-                </>
+                <div>
+                  <label className="block text-xs font-semibold text-text-primary mb-1">Pincode</label>
+                  <input
+                    type="text"
+                    value={districtPincode}
+                    onChange={(e) => setDistrictPincode(e.target.value)}
+                    placeholder="e.g. 305801"
+                    className="w-full text-xs bg-slate-50 border border-surface-border rounded-xl px-3 py-2 font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
               )}
 
               {/* District Image Upload */}
