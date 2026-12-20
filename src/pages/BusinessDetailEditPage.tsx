@@ -19,6 +19,44 @@ import { superAdminService } from '../services/superAdminService';
 import { useToast } from '../components/Toast';
 import { PageSkeleton } from '../components/PageSkeleton';
 
+const BUSINESS_TYPE_OPTIONS = [
+  { value: 'mining', label: 'Mining / Quarry' },
+  { value: 'manufacturer', label: 'Manufacturer' },
+  { value: 'showroom', label: 'Showroom' },
+  { value: 'trader', label: 'Trader' },
+  { value: 'buyer', label: 'Buyer' },
+  { value: 'transport_national', label: 'Transport (National)' },
+  { value: 'transport_local', label: 'Transport (Local)' },
+  { value: 'brazing', label: 'Brazing Service' },
+  { value: 'abrasives_epoxy', label: 'Abrasives & Epoxy' },
+  { value: 'abrasives', label: 'Abrasives' },
+  { value: 'machinery_parts', label: 'Machinery Parts' },
+  { value: 'machinery', label: 'Machinery' },
+  { value: 'mining_equipment', label: 'Mining Equipment' },
+  { value: 'heavy_mining_equipment', label: 'Heavy Mining Equipment' },
+  { value: 'solar_solutions', label: 'Solar Solutions' },
+  { value: 'industrial_solar', label: 'Industrial Solar' },
+  { value: 'diamond_blades', label: 'Diamond Blades' },
+  { value: 'blades_segments', label: 'Blades & Segments' },
+  { value: 'machine_manufacturer', label: 'Machine Manufacturer' },
+  { value: 'stone_machinery', label: 'Stone Machinery' },
+  { value: 'powder_supplier', label: 'Powder Supplier' },
+  { value: 'mineral_supplier', label: 'Mineral Supplier' },
+  { value: 'customer', label: 'Customer' },
+  { value: 'service_provider', label: 'Service Provider' },
+  { value: 'hydro_crane', label: 'Hydro Crane' },
+  { value: 'crane_service', label: 'Crane Service' },
+  { value: 'machine_repairing', label: 'Machine Repairing' },
+  { value: 'electrical_panel', label: 'Electrical Panel' },
+  { value: 'electrical_repairing', label: 'Electrical Repairing' },
+  { value: 'water_supplier', label: 'Water Supplier' },
+  { value: 'ca_tax_advisor', label: 'CA / Tax Advisor' },
+  { value: 'banking_loan', label: 'Banking & Loan' },
+  { value: 'banking_services', label: 'Banking Services' },
+  { value: 'hotel_restaurant', label: 'Hotel & Restaurant' },
+  { value: 'hospitality', label: 'Hospitality' }
+];
+
 export const BusinessDetailEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -51,6 +89,8 @@ export const BusinessDetailEditPage: React.FC = () => {
   const [editingMachineIdx, setEditingMachineIdx] = useState<number | null>(null);
   const [editMachineName, setEditMachineName] = useState('');
   const [editMachineQty, setEditMachineQty] = useState(1);
+  const [businessTypeSearch, setBusinessTypeSearch] = useState('');
+  const [businessTypeOpen, setBusinessTypeOpen] = useState(false);
 
   const fetchDetail = async () => {
     if (!id) return;
@@ -453,14 +493,54 @@ export const BusinessDetailEditPage: React.FC = () => {
               className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
             />
           </div>
-          <div>
+          <div className="relative">
             <label className="block font-semibold text-slate-600 mb-1">Business Type</label>
-            <input
-              type="text"
-              value={bizForm.business_type}
-              onChange={(e) => setBizForm({ ...bizForm, business_type: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
-            />
+            <button
+              type="button"
+              onClick={() => setBusinessTypeOpen((o) => !o)}
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-white text-left flex items-center justify-between focus:outline-none focus:border-primary"
+            >
+              <span className="font-medium text-slate-800 truncate">
+                {BUSINESS_TYPE_OPTIONS.find((opt) => opt.value === bizForm.business_type)?.label || bizForm.business_type || 'Select Business Type'}
+              </span>
+              <span className="text-[10px] text-slate-400 ml-2">▼</span>
+            </button>
+            {businessTypeOpen && (
+              <div className="absolute z-30 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg p-2 space-y-1.5">
+                <input
+                  type="text"
+                  placeholder="Search category / service..."
+                  value={businessTypeSearch}
+                  onChange={(e) => setBusinessTypeSearch(e.target.value)}
+                  autoFocus
+                  className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-primary"
+                />
+                <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                  {BUSINESS_TYPE_OPTIONS.filter(
+                    (opt) =>
+                      !businessTypeSearch ||
+                      opt.label.toLowerCase().includes(businessTypeSearch.toLowerCase()) ||
+                      opt.value.toLowerCase().includes(businessTypeSearch.toLowerCase())
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setBizForm({ ...bizForm, business_type: opt.value });
+                        setBusinessTypeOpen(false);
+                        setBusinessTypeSearch('');
+                      }}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between hover:bg-blue-50 ${
+                        bizForm.business_type === opt.value ? 'bg-blue-50 text-primary font-bold' : 'text-slate-700'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      <span className="text-[10px] text-slate-400">{opt.value}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <label className="block font-semibold text-slate-600 mb-1">Account Status</label>
