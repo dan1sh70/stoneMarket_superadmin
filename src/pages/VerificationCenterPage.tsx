@@ -198,6 +198,7 @@ export const VerificationCenterPage: React.FC = () => {
                                   href={doc.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
                                   className="text-primary hover:text-primary-hover font-bold flex items-center space-x-0.5 shrink-0 bg-primary/5 hover:bg-primary/10 px-2 py-0.5 rounded transition-colors"
                                 >
                                   <span>View</span>
@@ -212,7 +213,10 @@ export const VerificationCenterPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2 pt-2 border-t border-surface-border">
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center space-x-2 pt-2 border-t border-surface-border"
+                >
                   <button
                     onClick={() => handleApprove(b._id)}
                     className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1"

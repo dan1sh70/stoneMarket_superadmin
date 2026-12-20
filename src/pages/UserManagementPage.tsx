@@ -225,7 +225,7 @@ export const UserManagementPage: React.FC = () => {
                         year: 'numeric',
                       })}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => handleStatusToggle(u._id, u.status || 'active')}
                         className={`text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors ${

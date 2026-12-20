@@ -588,5 +588,10 @@ export const superAdminService = {
   updateAdminProduct: async (id: string, payload: any) => {
     const res = await apiClient.put(`/admin/super/products/${id}`, payload);
     return res.data.data;
+  },
+
+  deleteBusiness: async (id: string) => {
+    const res = await apiClient.delete(`/admin/super/businesses/${id}`);
+    return res.data;
   }
 };

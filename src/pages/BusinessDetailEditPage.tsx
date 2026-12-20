@@ -91,6 +91,8 @@ export const BusinessDetailEditPage: React.FC = () => {
   const [editMachineQty, setEditMachineQty] = useState(1);
   const [businessTypeSearch, setBusinessTypeSearch] = useState('');
   const [businessTypeOpen, setBusinessTypeOpen] = useState(false);
+  const [togglingVerify, setTogglingVerify] = useState(false);
+  const [deletingBiz, setDeletingBiz] = useState(false);
 
   const fetchDetail = async () => {
     if (!id) return;
@@ -187,6 +189,55 @@ export const BusinessDetailEditPage: React.FC = () => {
     }
   };
 
+  const handleToggleVerification = async () => {
+    if (!business?._id) return;
+    setTogglingVerify(true);
+    try {
+      const nextVerified = !business.is_verified;
+      const updated = await superAdminService.verifyBusiness(business._id, {
+        is_verified: nextVerified,
+        verification_status: nextVerified ? 'approved' : 'rejected',
+        gstVerified: nextVerified,
+        documentsVerified: nextVerified
+      });
+      const updatedBiz = updated?.data || updated;
+      setBusiness((prev: any) => ({
+        ...prev,
+        is_verified: nextVerified,
+        verification_status: nextVerified ? 'approved' : 'rejected',
+        status: nextVerified ? 'active' : prev.status,
+        ...(updatedBiz && typeof updatedBiz === 'object' ? updatedBiz : {})
+      }));
+      setBizForm((prev: any) => ({
+        ...prev,
+        is_verified: nextVerified,
+        verification_status: nextVerified ? 'approved' : 'rejected',
+        status: nextVerified ? 'active' : prev.status
+      }));
+      toast.success(nextVerified ? 'Business verified & activated!' : 'Verification revoked.');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update verification status');
+    } finally {
+      setTogglingVerify(false);
+    }
+  };
+
+  const handleDeleteBusiness = async () => {
+    if (!business?._id) return;
+    if (!window.confirm(`Are you sure you want to permanently delete "${business.company_name}" and all its products?`)) {
+      return;
+    }
+    setDeletingBiz(true);
+    try {
+      await superAdminService.deleteBusiness(business._id);
+      toast.success('Business deleted successfully');
+      navigate('/businesses');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to delete business');
+      setDeletingBiz(false);
+    }
+  };
+
   const handleSaveBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!business?._id) return;
@@ -280,7 +331,7 @@ export const BusinessDetailEditPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
           <button
             onClick={() => navigate(-1)}
@@ -305,6 +356,32 @@ export const BusinessDetailEditPage: React.FC = () => {
               ID: {business._id} • User: {business.userId?.name || 'N/A'} ({business.userId?.mobile || business.userId?.email || 'No contact'})
             </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleVerification}
+            disabled={togglingVerify}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50 ${
+              business.is_verified
+                ? 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
+                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{togglingVerify ? 'Updating...' : business.is_verified ? 'Revoke Verification' : 'Verify & Approve'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteBusiness}
+            disabled={deletingBiz}
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{deletingBiz ? 'Deleting...' : 'Delete Business'}</span>
+          </button>
         </div>
       </div>
 
