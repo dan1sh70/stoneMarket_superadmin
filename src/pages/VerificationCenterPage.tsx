@@ -29,10 +29,10 @@ export const VerificationCenterPage: React.FC = () => {
   const loadPending = async (page = currentPage, limit = pageSize) => {
     setIsLoading(true);
     try {
-      const data = await superAdminService.getBusinesses({ page, limit });
+      const data = await superAdminService.getBusinesses({ page, limit, is_verified: false });
       const payload = data?.data || data;
       const list = Array.isArray(payload) ? payload : payload?.items || payload?.businesses || [];
-      setBusinesses(list);
+      setBusinesses(list.filter((b: any) => !b.is_verified));
       setTotalItems(payload?.total ?? list.length);
     } catch (err) {
       console.error('Failed to load pending verifications', err);
@@ -218,14 +218,22 @@ export const VerificationCenterPage: React.FC = () => {
                   className="flex items-center space-x-2 pt-2 border-t border-surface-border"
                 >
                   <button
-                    onClick={() => handleApprove(b._id)}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleApprove(b._id);
+                    }}
                     className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1"
                   >
                     <CheckCircle className="w-3.5 h-3.5" />
                     <span>Approve</span>
                   </button>
                   <button
-                    onClick={() => handleReject(b._id)}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleReject(b._id);
+                    }}
                     className="flex-1 py-2 bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1"
                   >
                     <XCircle className="w-3.5 h-3.5" />

@@ -664,8 +664,8 @@ export const AdvertisementManagementPage: React.FC = () => {
                               <span>Runtime Duration:</span>
                             </span>
                             <span className="font-semibold text-text-primary">
-                              {item.start_date ? new Date(item.start_date).toLocaleDateString() : 'Immediate'} →{' '}
-                              {item.end_date ? new Date(item.end_date).toLocaleDateString() : 'Forever'}
+                              {item.start_date ? new Date(item.start_date).toLocaleDateString('en-GB') : 'Immediate'} →{' '}
+                              {item.end_date ? new Date(item.end_date).toLocaleDateString('en-GB') : 'Forever'}
                             </span>
                           </div>
 
@@ -884,8 +884,8 @@ export const AdvertisementManagementPage: React.FC = () => {
                           <span className="flex items-center space-x-1 text-slate-500">
                             <Clock className="w-3.5 h-3.5" />
                             <span>
-                              {camp.start_date ? new Date(camp.start_date).toLocaleDateString() : 'N/A'} →{' '}
-                              {camp.end_date ? new Date(camp.end_date).toLocaleDateString() : 'N/A'} (
+                              {camp.start_date ? new Date(camp.start_date).toLocaleDateString('en-GB') : 'N/A'} →{' '}
+                              {camp.end_date ? new Date(camp.end_date).toLocaleDateString('en-GB') : 'N/A'} (
                               {camp.duration_days} Days)
                             </span>
                           </span>

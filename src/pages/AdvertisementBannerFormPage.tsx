@@ -224,28 +224,6 @@ export const AdvertisementBannerFormPage: React.FC = () => {
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
               />
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-text-primary mb-1">Subtitle / Callout</label>
-              <input
-                type="text"
-                placeholder="e.g. Up to 40% off wholesale quarry lots"
-                value={formData.subtitle}
-                onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-text-primary mb-1">Description</label>
-            <textarea
-              rows={3}
-              placeholder="Detailed promotional text or campaign notes..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
-            />
           </div>
         </div>
 
@@ -255,33 +233,6 @@ export const AdvertisementBannerFormPage: React.FC = () => {
             <LinkIcon className="w-4 h-4 text-primary" />
             <span>Call to Action & Destination</span>
           </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-text-primary mb-1">Button Text</label>
-              <input
-                type="text"
-                placeholder="e.g. Explore Now, Book Lots"
-                value={formData.button_text}
-                onChange={(e) => setFormData({ ...formData, button_text: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-primary focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-text-primary mb-1">Action Destination Type</label>
-              <select
-                value={formData.target_type}
-                onChange={(e) => setFormData({ ...formData, target_type: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:border-primary"
-              >
-                <option value="none">No Action (Informational Only)</option>
-                <option value="category">Open Product Category</option>
-                <option value="service">Open Support Service</option>
-                <option value="external">External Web URL</option>
-              </select>
-            </div>
-          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
